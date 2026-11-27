@@ -5,7 +5,7 @@ type: software
 version: "0.2.0"
 date-released: "2026-11-27"
 license: MIT
-repository-code: "https://github.com/mcontrerasmalpar-pixel/khipu-structural-graphs"
+repository-code: "https://github.com/Disentangle-Lab/khipu-structural-graphs"
 authors:
   - family-names: "Contreras"
     given-names: "Maria"

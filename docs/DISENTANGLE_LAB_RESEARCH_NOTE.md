@@ -2,7 +2,7 @@
 
 **Author:** Maria Contreras  
 **Affiliation:** Disentangle Lab  
-**Repository:** https://github.com/mcontrerasmalpar-pixel/khipu-structural-graphs  
+**Repository:** https://github.com/Disentangle-Lab/khipu-structural-graphs  
 **Date:** November 2026  
 
 ---
