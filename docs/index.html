@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khipu Structural Graph Explorer — Disentangle Lab</title>
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --panel: #FFFFFF;
+      --panel-alt: #FAF8F4;
+      --border: #E2DDD2;
+      --ink: #1C1917;
+      --muted: #665E54;
+      --accent: #0F766E;
+      --accent-soft: #E6F4F1;
+      --terracotta: #C2410C;
+      --gold: #B45309;
+      --gold-bg: #FEF3C7;
+      --violet: #6D28D9;
+      --danger: #B91C1C;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); font-size: 13.5px;
+    }
+    .app { display: flex; flex-direction: column; height: 100vh; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+      gap: 14px; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 7px; background: var(--accent);
+      display: grid; place-items: center; color: white; font-weight: 800; font-size: 14px;
+      letter-spacing: -0.5px;
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { margin: 0; font-size: 11.5px; color: var(--muted); }
+    .hdr-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hdr-links a {
+      text-decoration: none; color: var(--ink); font-size: 12px; font-weight: 500;
+      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel-alt);
+      transition: border-color .15s, background .15s;
+    }
+    .hdr-links a:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    /* Main split */
+    .workspace { display: flex; flex: 1; min-height: 0; }
+
+    /* Sidebar */
+    aside {
+      width: 325px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .side-section { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    .side-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--panel-alt); color: var(--ink);
+      font-size: 11px; padding: 3px 7px; border-radius: 999px; cursor: pointer;
+      transition: all .15s;
+    }
+    .chip:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .search-box {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 12.5px; background: var(--panel-alt); color: var(--ink); margin-bottom: 7px;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); background: white; }
+    .filters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    select {
+      width: 100%; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 11.5px; background: var(--panel-alt); color: var(--ink);
+    }
+    .flag-row { display: flex; gap: 8px; margin-top: 7px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+    .flag-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    .list-meta {
+      padding: 6px 12px; font-size: 11px; color: var(--muted); background: var(--panel-alt);
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between;
+    }
+    .khipu-list { flex: 1; overflow-y: auto; }
+    .k-item {
+      padding: 8px 12px; border-bottom: 1px solid #F0ECE3; cursor: pointer;
+      transition: background .12s;
+    }
+    .k-item:hover { background: #FAF7F0; }
+    .k-item.active { background: var(--accent-soft); border-left: 3px solid var(--accent); padding-left: 9px; }
+    .k-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .k-id { font-weight: 700; font-size: 12.5px; }
+    .k-cords { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .k-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+    .pill {
+      font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+      background: #EFECE6; color: #44403C;
+    }
+    .pill.seriated { background: #FFEDD5; color: #9A3412; }
+    .pill.banded { background: #DBEAFE; color: #1E40AF; }
+    .pill.hybrid { background: #EDE9FE; color: #5B21B6; }
+    .pill.topsum { background: var(--gold-bg); color: #92400E; }
+    .pill.linked { background: #CCFBF1; color: #115E59; }
+
+    /* Main stage */
+    main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+
+    .metrics-bar {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 9px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .specimen-head h2 { margin: 0; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .specimen-head .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .kpis { display: flex; gap: 14px; flex-wrap: wrap; }
+    .kpi { text-align: right; }
+    .kpi .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi .l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 7px 16px; background: var(--panel-alt); border-bottom: 1px solid var(--border);
+    }
+    .btn-group { display: flex; gap: 4px; align-items: center; }
+    .btn {
+      padding: 5px 10px; border: 1px solid var(--border); background: var(--panel); color: var(--ink);
+      border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .toolbar label { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+
+    .canvas-wrap { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    /* Floating inspector & legend */
+    .inspector {
+      position: absolute; top: 12px; right: 12px; width: 270px;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px;
+      box-shadow: 0 6px 20px rgba(28, 25, 23, 0.08); font-size: 12px;
+      pointer-events: auto;
+    }
+    .inspector h3 {
+      margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--muted); display: flex; justify-content: space-between;
+    }
+    .ins-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; }
+    .ins-k { color: var(--muted); font-size: 11.5px; }
+    .ins-v { font-weight: 600; font-size: 12px; text-align: right; }
+    .swatch {
+      display: inline-block; width: 11px; height: 11px; border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.25); vertical-align: -1px; margin-right: 4px;
+    }
+
+    .legend-bar {
+      position: absolute; bottom: 12px; left: 12px;
+      background: rgba(255, 255, 255, 0.93); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 11px; font-size: 11px; color: var(--muted);
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+      box-shadow: 0 3px 12px rgba(28, 25, 23, 0.06);
+    }
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .linked-banner {
+      display: none; padding: 6px 16px; background: #ECFDF5; border-bottom: 1px solid #A7F3D0;
+      font-size: 12px; color: #065F46; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .linked-banner.show { display: flex; }
+    .link-jump {
+      background: white; border: 1px solid #6EE7B7; color: #065F46; padding: 2px 8px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .link-jump:hover { background: #0F766E; color: white; border-color: #0F766E; }
+
+    @media (max-width: 860px) {
+      .workspace { flex-direction: column; }
+      aside { width: 100%; height: 34vh; border-right: none; border-bottom: 1px solid var(--border); }
+      .inspector { width: 230px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">DL</div>
+      <div>
+        <h1>Khipu Structural Graph Explorer</h1>
+        <p>Disentangle Lab · Maria Contreras · Open Khipu Repository (619 khipus, 54,403 cords)</p>
+      </div>
+    </div>
+    <div class="hdr-links">
+      <a href="https://github.com/Disentangle-Lab/khipu-structural-graphs" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="https://github.com/Disentangle-Lab/khipu-structural-graphs/blob/main/docs/DISENTANGLE_LAB_RESEARCH_NOTE.md" target="_blank" rel="noopener">Research Note</a>
+      <a href="https://doi.org/10.5281/zenodo.18025748" target="_blank" rel="noopener">OKR Data (DOI)</a>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside>
+      <div class="side-section">
+        <div class="side-title">Curated Highlights</div>
+        <div class="chips" id="featuredChips"></div>
+      </div>
+      <div class="side-section">
+        <input id="searchInput" class="search-box" type="text" placeholder="Search OKR / Investigator / Provenance / ID..." />
+        <div class="filters-grid">
+          <select id="siteFilter"><option value="">All sites / archives</option></select>
+          <select id="grammarFilter"><option value="">All chromatic grammars</option></select>
+        </div>
+        <div class="flag-row">
+          <label><input type="checkbox" id="onlyTopSums" /> Exact top-cord sums</label>
+          <label><input type="checkbox" id="onlyLinked" /> Physically linked</label>
+        </div>
+      </div>
+      <div class="list-meta">
+        <span id="listCount">Loading 619 khipus...</span>
+        <span>Sorted by cords ↓</span>
+      </div>
+      <div class="khipu-list" id="khipuList"></div>
+    </aside>
+
+    <main>
+      <div class="metrics-bar">
+        <div class="specimen-head">
+          <h2 id="specTitle">Select a khipu</h2>
+          <div class="sub" id="specSub">Loading Open Khipu Repository index...</div>
+        </div>
+        <div class="kpis" id="specKpis"></div>
+      </div>
+
+      <div class="linked-banner" id="linkedBanner"></div>
+
+      <div class="toolbar">
+        <div class="btn-group">
+          <button class="btn active" id="btnModeAnat">Anatomical Khipu</button>
+          <button class="btn" id="btnModeTree">Tree Graph</button>
+        </div>
+        <div class="btn-group">
+          <label>Color by:
+            <select id="colorMode" style="width:auto">
+              <option value="textile">True OKR Textile RGB</option>
+              <option value="value">Decoded Decimal Value</option>
+              <option value="preservation">Preservation (Intact vs. Broken)</option>
+              <option value="attachment">Attachment (R / V / U)</option>
+            </select>
+          </label>
+          <label style="margin-left:8px"><input type="checkbox" id="showSums" checked /> Cluster sums</label>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="btnZoomIn" title="Zoom in">+</button>
+          <button class="btn" id="btnZoomOut" title="Zoom out">−</button>
+          <button class="btn" id="btnFit" title="Fit to view">Fit</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="canvas"></canvas>
+        <div class="inspector" id="inspector">
+          <h3><span>Cord Inspector</span><span id="insHint">Hover or click a cord</span></h3>
+          <div id="insBody" style="color:var(--muted);line-height:1.45">
+            Move your cursor over any pendant, top cord, or subsidiary to inspect its Ascher textile color, decoded decimal value, knot types (S/L/E), and preservation state. Drag to pan, scroll to zoom.
+          </div>
+        </div>
+        <div class="legend-bar" id="legendBar"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const FEATURED = [
+  { id: 1000164, label: "KH0217 · 7 Exact Sums" },
+  { id: 1000432, label: "KH0545 · Seriated A-B-C" },
+  { id: 1000293, label: "KH0358 · Paracas Top Sums" },
+  { id: 1000562, label: "KH0565 · Hybrid Banded" },
+  { id: 1000008, label: "KH0249 · Leymebamba Link Hub" },
+  { id: 1000321, label: "KH0329 · 8-Star Outlier" },
+];
+
+// Cord array field indices:
+// 0:cid, 1:parent, 2:lvl, 3:ord, 4:cc_ord, 5:cl_ord, 6:att, 7:term,
+// 8:color_str, 9:hex1, 10:hex2, 11:val, 12:nk, 13:nS, 14:nL, 15:nE, 16:banded, 17:top_exact
+
+let INDEX = [];
+let INDEX_MAP = new Map();
+let COLOR_DESC = {};
+let SHARD_CACHE = new Map();
+
+let currentMeta = null;
+let currentData = null;
+let viewMode = "anatomical"; // "anatomical" | "tree"
+let colorMode = "textile";
+let showSums = true;
+
+// Camera transform
+let cam = { x: 40, y: 120, scale: 1 };
+let isDragging = false, dragStart = { x: 0, y: 0 }, camStart = { x: 0, y: 0 };
+let hitSegments = []; // { x1, y1, x2, y2, cord, clusterSum }
+let hoveredCord = null;
+let pinnedCord = null;
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function grammarClass(g) {
+  if (g.startsWith("Seriated")) return "seriated";
+  if (g.startsWith("Color-banded")) return "banded";
+  if (g.startsWith("Hybrid")) return "hybrid";
+  return "";
+}
+
+async function init() {
+  const res = await fetch("data/index.json");
+  const json = await res.json();
+  INDEX = json.khipus.sort((a, b) => b.n_cords - a.n_cords);
+  COLOR_DESC = json.color_desc || {};
+  INDEX.forEach(k => INDEX_MAP.set(k.id, k));
+
+  // Populate filters
+  const sites = [...new Set(INDEX.map(k => k.site).filter(Boolean))].sort();
+  const siteSel = document.getElementById("siteFilter");
+  sites.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; siteSel.appendChild(o); });
+
+  const grams = ["Seriated (A-B-C)", "Color-banded", "Hybrid (banded+seriated)", "Unstructured", "Not eligible (<10 L1)"];
+  const gramSel = document.getElementById("grammarFilter");
+  grams.forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g; gramSel.appendChild(o); });
+
+  // Featured chips
+  const chipsEl = document.getElementById("featuredChips");
+  FEATURED.forEach(f => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = f.label;
+    b.onclick = () => selectKhipu(f.id);
+    chipsEl.appendChild(b);
+  });
+
+  bindEvents();
+  renderList();
+  resizeCanvas();
+  await selectKhipu(1000164); // Start on KH0217 (7 exact top-cord sums!)
+}
+
+function getFiltered() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const site = document.getElementById("siteFilter").value;
+  const gram = document.getElementById("grammarFilter").value;
+  const onlyTop = document.getElementById("onlyTopSums").checked;
+  const onlyLink = document.getElementById("onlyLinked").checked;
+
+  return INDEX.filter(k => {
+    if (site && k.site !== site) return false;
+    if (gram && k.grammar !== gram) return false;
+    if (onlyTop && k.top_exact <= 0) return false;
+    if (onlyLink && (!k.linked || k.linked.length === 0)) return false;
+    if (q) {
+      const hay = `${k.id} ${k.okr} ${k.inv} ${k.prov} ${k.site} ${k.region}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderList() {
+  const filtered = getFiltered();
+  document.getElementById("listCount").textContent = `${filtered.length} / ${INDEX.length} khipus`;
+  const listEl = document.getElementById("khipuList");
+  listEl.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  filtered.slice(0, 350).forEach(k => {
+    const div = document.createElement("div");
+    div.className = "k-item" + (currentMeta && currentMeta.id === k.id ? " active" : "");
+    div.dataset.id = k.id;
+    const gc = grammarClass(k.grammar);
+    div.innerHTML = `
+      <div class="k-top">
+        <span class="k-id">${k.okr || k.id} ${k.inv ? "· " + k.inv : ""}</span>
+        <span class="k-cords">${k.n_cords} cords</span>
+      </div>
+      <div class="k-sub">${k.prov || "(unknown provenance)"}${k.region ? " · " + k.region : ""}</div>
+      <div class="k-tags">
+        <span class="pill ${gc}">${k.grammar}</span>
+        ${k.top_exact > 0 ? `<span class="pill topsum">${k.top_exact} exact top sum${k.top_exact > 1 ? "s" : ""}</span>` : ""}
+        ${k.linked.length > 0 ? `<span class="pill linked">Linked (${k.linked.length})</span>` : ""}
+      </div>
+    `;
+    div.onclick = () => selectKhipu(k.id);
+    frag.appendChild(div);
+  });
+  listEl.appendChild(frag);
+}
+
+async function loadShard(idx) {
+  if (SHARD_CACHE.has(idx)) return SHARD_CACHE.get(idx);
+  const res = await fetch(`data/shards/shard_${idx}.json`);
+  const data = await res.json();
+  SHARD_CACHE.set(idx, data);
+  return data;
+}
+
+async function selectKhipu(kid) {
+  const meta = INDEX_MAP.get(kid);
+  if (!meta) return;
+  currentMeta = meta;
+  pinnedCord = null;
+  hoveredCord = null;
+
+  document.querySelectorAll(".k-item.active").forEach(el => el.classList.remove("active"));
+  const activeEl = document.querySelector(`.k-item[data-id="${kid}"]`);
+  if (activeEl) activeEl.classList.add("active");
+
+  const shard = await loadShard(meta.shard);
+  currentData = shard[String(kid)];
+
+  updateHeaderAndBanner();
+  updateLegend();
+  buildLayoutAndFit();
+}
+
+function updateHeaderAndBanner() {
+  const m = currentMeta;
+  const gc = grammarClass(m.grammar);
+  document.getElementById("specTitle").innerHTML = `
+    ${m.okr || m.id} ${m.inv ? `<span style="color:var(--muted);font-weight:500">(${m.inv})</span>` : ""}
+    <span class="pill ${gc}" style="font-size:11px;padding:2px 8px">${m.grammar}</span>
+  `;
+  document.getElementById("specSub").textContent =
+    `KHIPU_ID ${m.id} · ${m.prov || "Unknown provenance"}${m.region ? " (" + m.region + ")" : ""}${m.mus ? " · Museum: " + m.mus : ""}`;
+
+  document.getElementById("specKpis").innerHTML = `
+    <div class="kpi"><div class="v">${m.n_cords.toLocaleString()}</div><div class="l">Cords</div></div>
+    <div class="kpi"><div class="v">${m.max_depth}</div><div class="l">Max Depth</div></div>
+    <div class="kpi"><div class="v">${(m.sub_frac * 100).toFixed(1)}%</div><div class="l">Subsidiaries</div></div>
+    <div class="kpi"><div class="v">${m.knot_frac}%</div><div class="l">Knotted</div></div>
+    <div class="kpi"><div class="v">${m.pct_dmg}%</div><div class="l">Damaged</div></div>
+    <div class="kpi"><div class="v">${m.total_val.toLocaleString()}</div><div class="l">Total Value</div></div>
+  `;
+
+  const banner = document.getElementById("linkedBanner");
+  if (m.linked && m.linked.length > 0) {
+    banner.classList.add("show");
+    banner.innerHTML = `<span><strong>Confirmed Physical Assembly:</strong> Tied to</span>` +
+      m.linked.map(pid => {
+        const pm = INDEX_MAP.get(pid);
+        const lbl = pm ? `${pm.okr} (${pm.inv})` : pid;
+        return `<button class="link-jump" onclick="selectKhipu(${pid})">↗ ${lbl}</button>`;
+      }).join("");
+  } else {
+    banner.classList.remove("show");
+    banner.innerHTML = "";
+  }
+}
+
+function updateLegend() {
+  const el = document.getElementById("legendBar");
+  if (colorMode === "textile") {
+    el.innerHTML = `
+      <span class="leg-item"><span class="dot" style="background:#8B5A2B"></span> True OKR Ascher RGB</span>
+      <span class="leg-item"><span class="dot" style="background:#1C1917"></span> Knot beads (size ∝ count)</span>
+      <span class="leg-item"><span class="dot" style="background:#D97706"></span> Gold halo = Exact top-cord sum</span>
+      <span class="leg-item"><span style="border-bottom:2px dashed #B91C1C;width:14px;display:inline-block"></span> Broken/ravelled cord</span>
+    `;
+  } else if (colorMode === "value") {
+    el.innerHTML = `
+      <span class="leg-item"><span class="dot" style="background:#CBD5E1"></span> Value = 0</span>
+      <span class="leg-item"><span class="dot" style="background:#38BDF8"></span> 1–9</span>
+      <span class="leg-item"><span class="dot" style="background:#0F766E"></span> 10–99</span>
+      <span class="leg-item"><span class="dot" style="background:#D97706"></span> 100–999</span>
+      <span class="leg-item"><span class="dot" style="background:#991B1B"></span> ≥ 1,000</span>
+    `;
+  } else if (colorMode === "preservation") {
+    el.innerHTML = `
+      <span class="leg-item"><span class="dot" style="background:#0F766E"></span> Intact (K / U / TT / D)</span>
+      <span class="leg-item"><span class="dot" style="background:#DC2626"></span> Broken (B)</span>
+      <span class="leg-item"><span class="dot" style="background:#F59E0B"></span> Ravelled (R)</span>
+      <span class="leg-item"><span class="dot" style="background:#94A3B8"></span> Unknown (NA)</span>
+    `;
+  } else {
+    el.innerHTML = `
+      <span class="leg-item"><span class="dot" style="background:#1D4ED8"></span> Recto (R)</span>
+      <span class="leg-item"><span class="dot" style="background:#EA580C"></span> Verso (V)</span>
+      <span class="leg-item"><span class="dot" style="background:#94A3B8"></span> Unspecified / NA</span>
+    `;
+  }
+}
+
+function getCordColor(c) {
+  if (colorMode === "textile") return c[9] || "#8B7355";
+  if (colorMode === "value") {
+    const v = c[11];
+    if (v <= 0) return "#CBD5E1";
+    if (v < 10) return "#0284C7";
+    if (v < 100) return "#0F766E";
+    if (v < 1000) return "#D97706";
+    return "#991B1B";
+  }
+  if (colorMode === "preservation") {
+    const t = c[7];
+    if (t === "B") return "#DC2626";
+    if (t === "R") return "#F59E0B";
+    if (t === "NA") return "#94A3B8";
+    return "#0F766E";
+  }
+  const att = c[6];
+  if (att === "R") return "#1D4ED8";
+  if (att === "V") return "#EA580C";
+  return "#94A3B8";
+}
+
+// Layout geometry cache
+let layout = { bounds: { minX: 0, maxX: 600, minY: -100, maxY: 300 }, pcY: 0, pcX1: 0, pcX2: 600, clusters: [], segments: [], treeEdges: [], nextEdges: [] };
+
+function buildLayout() {
+  if (!currentData) return;
+  const cords = currentData.cords;
+  const byId = new Map();
+  const childrenMap = new Map();
+  cords.forEach(c => { byId.set(c[0], c); childrenMap.set(c[0], []); });
+
+  const roots = []; // direct children of primary cord (pendants + top cords)
+  const unres = [];
+  cords.forEach(c => {
+    const pid = c[1];
+    if (pid === 0) roots.push(c);
+    else if (pid > 0 && childrenMap.has(pid)) childrenMap.get(pid).push(c);
+    else unres.push(c);
+  });
+
+  // Sort direct primary-cord cords by ordinal (preserving physical top-cord interleaving!)
+  roots.sort((a, b) => (a[3] - b[3]) || (a[0] - b[0]));
+  childrenMap.forEach(arr => arr.sort((a, b) => (a[3] - b[3]) || (a[0] - b[0])));
+
+  const segments = [];
+  const clusters = [];
+  const nextEdges = [];
+  let minX = 0, maxX = 400, minY = -60, maxY = 260;
+
+  if (viewMode === "anatomical") {
+    const baseGap = cords.length > 500 ? 11 : (cords.length > 200 ? 15 : 21);
+    const clusterGap = baseGap * 1.45;
+    let x = 40;
+    let prevCc = null;
+    let curCluster = null;
+
+    const flushCluster = () => {
+      if (curCluster && curCluster.count > 0) {
+        clusters.push(curCluster);
+        curCluster = null;
+      }
+    };
+
+    const drawSubtree = (cord, x0, y0, dirY, depth) => {
+      const len = depth === 1
+        ? (dirY < 0 ? 105 : 190)
+        : Math.max(48, 105 - depth * 18);
+      const kids = childrenMap.get(cord[0]) || [];
+      const x1 = x0 + (depth > 1 ? (depth % 2 === 0 ? 10 : -10) : 0);
+      const y1 = y0 + dirY * len;
+      segments.push({ x1: x0, y1: y0, x2: x1, y2: y1, cord, depth, dirY });
+      minX = Math.min(minX, x0, x1); maxX = Math.max(maxX, x0, x1);
+      minY = Math.min(minY, y0, y1); maxY = Math.max(maxY, y0, y1);
+
+      kids.forEach((ch, idx) => {
+        const frac = 0.25 + 0.58 * ((idx + 1) / (kids.length + 1));
+        const ax = x0 + (x1 - x0) * frac;
+        const ay = y0 + (y1 - y0) * frac;
+        const fan = (idx % 2 === 0 ? 1 : -1) * (10 + Math.min(idx, 5) * 4);
+        drawSubtree(ch, ax + fan * 0.25, ay, dirY, depth + 1);
+      });
+    };
+
+    roots.forEach((c, idx) => {
+      const isTop = c[2] <= 0;
+      const cc = c[4];
+      if (idx > 0 && cc !== prevCc) {
+        x += clusterGap;
+        flushCluster();
+      } else if (idx > 0) {
+        x += baseGap;
+      }
+      if (!isTop) {
+        if (!curCluster || curCluster.cc !== cc) {
+          flushCluster();
+          curCluster = { cc, x1: x, x2: x, sum: 0, count: 0 };
+        }
+        curCluster.x2 = x;
+        curCluster.sum += c[11];
+        curCluster.count += 1;
+      } else {
+        flushCluster();
+      }
+      drawSubtree(c, x, 0, isTop ? -1 : 1, 1);
+      prevCc = cc;
+    });
+    flushCluster();
+
+    // Unresolved cords parked to the right
+    if (unres.length > 0) {
+      x += clusterGap * 1.5;
+      unres.forEach((c, i) => {
+        drawSubtree(c, x + i * baseGap, 20, 1, 1);
+      });
+    }
+
+    layout = {
+      bounds: { minX: minX - 40, maxX: Math.max(maxX + 50, 300), minY: minY - 45, maxY: maxY + 60 },
+      pcY: 0, pcX1: 20, pcX2: Math.max(maxX + 20, 120),
+      clusters, segments, nextEdges,
+    };
+  } else {
+    // Hierarchical Tree Graph View (top-down BFS levels + next_to dashed edges)
+    const leafGap = cords.length > 500 ? 12 : (cords.length > 200 ? 16 : 24);
+    const levelH = 85;
+    const nodePos = new Map();
+    let cursorX = 40;
+
+    function layoutTree(cord, depth) {
+      const kids = childrenMap.get(cord[0]) || [];
+      let myX;
+      if (kids.length === 0) {
+        myX = cursorX;
+        cursorX += leafGap;
+      } else {
+        const xs = kids.map(ch => layoutTree(ch, depth + 1));
+        myX = (xs[0] + xs[xs.length - 1]) / 2;
+      }
+      const myY = depth * levelH;
+      nodePos.set(cord[0], { x: myX, y: myY, cord, depth });
+      minX = Math.min(minX, myX); maxX = Math.max(maxX, myX);
+      minY = Math.min(minY, myY); maxY = Math.max(maxY, myY);
+      return myX;
+    }
+
+    const rootXs = roots.map(c => layoutTree(c, 1));
+    unres.forEach(c => layoutTree(c, 1));
+    const pcX = rootXs.length ? (rootXs[0] + rootXs[rootXs.length - 1]) / 2 : 100;
+    const pcY = 0;
+
+    // Build edges + node segments (for hit-testing)
+    roots.forEach(c => {
+      const p = nodePos.get(c[0]);
+      segments.push({ x1: pcX, y1: pcY, x2: p.x, y2: p.y, cord: c, depth: 1, dirY: 1, isNode: true });
+    });
+    cords.forEach(c => {
+      const pid = c[1];
+      if (pid > 0 && nodePos.has(pid) && nodePos.has(c[0])) {
+        const a = nodePos.get(pid), b = nodePos.get(c[0]);
+        segments.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, cord: c, depth: b.depth, dirY: 1, isNode: true });
+      }
+    });
+    // Level-1 pendant next_to edges (intra vs inter cluster)
+    const l1Pends = roots.filter(c => c[2] > 0);
+    for (let i = 0; i < l1Pends.length - 1; i++) {
+      const a = l1Pends[i], b = l1Pends[i + 1];
+      const pa = nodePos.get(a[0]), pb = nodePos.get(b[0]);
+      nextEdges.push({ x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y, sameCluster: a[4] > 0 && a[4] === b[4] });
+    }
+
+    layout = {
+      bounds: { minX: minX - 40, maxX: maxX + 40, minY: -50, maxY: maxY + 60 },
+      pcX, pcY, clusters: [], segments, nextEdges,
+    };
+  }
+  hitSegments = layout.segments;
+}
+
+function fitToView() {
+  const b = layout.bounds;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const bw = Math.max(b.maxX - b.minX, 100);
+  const bh = Math.max(b.maxY - b.minY, 100);
+  const scale = Math.min((w - 60) / bw, (h - 70) / bh, 1.8);
+  cam.scale = Math.max(scale, 0.08);
+  cam.x = (w - bw * cam.scale) / 2 - b.minX * cam.scale;
+  cam.y = (h - bh * cam.scale) / 2 - b.minY * cam.scale;
+  draw();
+}
+
+function buildLayoutAndFit() {
+  buildLayout();
+  fitToView();
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  if (!currentData) return;
+
+  ctx.save();
+  ctx.translate(cam.x, cam.y);
+  ctx.scale(cam.scale, cam.scale);
+
+  if (viewMode === "anatomical") {
+    // Cluster brackets & sums
+    layout.clusters.forEach((cl, idx) => {
+      const pad = 6;
+      ctx.fillStyle = idx % 2 === 0 ? "rgba(15,118,110,0.035)" : "rgba(180,83,9,0.03)";
+      ctx.fillRect(cl.x1 - pad, 4, (cl.x2 - cl.x1) + pad * 2, 198);
+      if (showSums && cam.scale > 0.32) {
+        const cx = (cl.x1 + cl.x2) / 2;
+        ctx.strokeStyle = "#C7BFA8";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cl.x1 - 3, 206); ctx.lineTo(cl.x1 - 3, 212);
+        ctx.lineTo(cl.x2 + 3, 212); ctx.lineTo(cl.x2 + 3, 206);
+        ctx.stroke();
+        ctx.fillStyle = "#57534E";
+        ctx.font = "600 9.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`Σ=${cl.sum.toLocaleString()}`, cx, 224);
+      }
+    });
+
+    // Primary cord
+    ctx.strokeStyle = currentData.pc_hex || "#6B4F35";
+    ctx.lineWidth = 6.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(layout.pcX1, layout.pcY);
+    ctx.lineTo(layout.pcX2, layout.pcY);
+    ctx.stroke();
+
+    // Cords
+    const activeId = (pinnedCord || hoveredCord)?.[0];
+    layout.segments.forEach(s => {
+      const c = s.cord;
+      const isActive = c[0] === activeId;
+      const col = getCordColor(c);
+      const damaged = c[7] === "B" || c[7] === "R";
+
+      ctx.save();
+      ctx.strokeStyle = isActive ? "#0F766E" : col;
+      ctx.lineWidth = isActive ? 4.2 : (s.depth === 1 ? 2.6 : 1.7);
+      if (damaged) ctx.setLineDash([6, 3]);
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1);
+      ctx.lineTo(s.x2, s.y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Secondary textile color stripe for banded/mottled cords in textile mode
+      if (colorMode === "textile" && c[10] && !isActive) {
+        ctx.strokeStyle = c[10];
+        ctx.lineWidth = s.depth === 1 ? 2.2 : 1.3;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Knot beads along the cord
+      if (c[12] > 0) {
+        const tiers = Math.min(3, (c[13] > 0 ? 1 : 0) + (c[14] > 0 ? 1 : 0) + (c[15] > 0 ? 1 : 0)) || 1;
+        for (let t = 0; t < tiers; t++) {
+          const f = 0.34 + t * 0.22;
+          const kx = s.x1 + (s.x2 - s.x1) * f;
+          const ky = s.y1 + (s.y2 - s.y1) * f;
+          const rad = Math.min(4.8, 2.1 + Math.log1p(c[12]) * 1.15);
+          ctx.fillStyle = isActive ? "#0F766E" : "#1C1917";
+          ctx.beginPath();
+          ctx.arc(kx, ky, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Exact top-cord sum golden badge!
+      if (c[17] === 1) {
+        ctx.fillStyle = "#FEF3C7";
+        ctx.strokeStyle = "#D97706";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(s.x2, s.y2 - 8, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (cam.scale > 0.38) {
+          ctx.fillStyle = "#92400E";
+          ctx.font = "700 9px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(c[11], s.x2, s.y2 - 20);
+        }
+      } else if (c[2] <= 0 && c[11] > 0 && cam.scale > 0.45) {
+        ctx.fillStyle = "#57534E";
+        ctx.font = "600 8.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(c[11], s.x2, s.y2 - 8);
+      }
+
+      // Red tick for broken cord end
+      if (damaged) {
+        ctx.strokeStyle = "#B91C1C";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(s.x2 - 3, s.y2 - 2); ctx.lineTo(s.x2 + 3, s.y2 + 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+  } else {
+    // Hierarchical Tree Graph View
+    // 1. next_to edges
+    layout.nextEdges.forEach(e => {
+      ctx.strokeStyle = e.sameCluster ? "#94A3B8" : "#EA580C";
+      ctx.lineWidth = e.sameCluster ? 1.1 : 1.7;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(e.x1, e.y1); ctx.lineTo(e.x2, e.y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // 2. Hierarchy edges
+    layout.segments.forEach(s => {
+      ctx.strokeStyle = s.cord[2] <= 0 ? "#D97706" : "#9CA3AF";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2);
+      ctx.stroke();
+    });
+
+    // 3. Root primary cord node
+    ctx.fillStyle = "#B45309";
+    ctx.beginPath();
+    ctx.arc(layout.pcX, layout.pcY, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Cord nodes
+    const activeId = (pinnedCord || hoveredCord)?.[0];
+    layout.segments.forEach(s => {
+      const c = s.cord;
+      const isActive = c[0] === activeId;
+      const r = isActive ? 7 : (c[17] === 1 ? 6.2 : Math.min(6, 3.2 + Math.log1p(c[12]) * 0.9));
+      ctx.fillStyle = getCordColor(c);
+      ctx.strokeStyle = isActive ? "#0F766E" : (c[17] === 1 ? "#D97706" : "#1C1917");
+      ctx.lineWidth = isActive ? 2.4 : (c[17] === 1 ? 2.0 : 0.7);
+      ctx.beginPath();
+      ctx.arc(s.x2, s.y2, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  ctx.restore();
+}
+
+function showInspector(c, pinned = false) {
+  const hint = document.getElementById("insHint");
+  const body = document.getElementById("insBody");
+  if (!c) {
+    hint.textContent = "Hover or click a cord";
+    body.innerHTML = `<div style="color:var(--muted);line-height:1.45">Hover any cord to inspect its Ascher textile color, decoded decimal value, knot composition (S/L/E), and preservation state.</div>`;
+    return;
+  }
+  hint.textContent = pinned ? "Pinned (click empty to clear)" : "Hovering";
+  const lvlTxt = c[2] <= 0 ? `Top cord (level ${c[2]})` : (c[2] === 1 ? "Level-1 pendant" : `Subsidiary (level ${c[2]})`);
+  const termMap = { K: "Intact (knotted end)", U: "Intact (unfinished)", B: "Broken (B)", R: "Ravelled (R)", TT: "Canutito (TT)", D: "Doubled (D)", C: "Cut (C)", NA: "Unknown" };
+  const attMap = { R: "Recto (R)", V: "Verso (V)", U: "Unspecified (U)", NA: "Missing" };
+  body.innerHTML = `
+    <div class="ins-grid">
+      <span class="ins-k">CORD_ID</span><span class="ins-v">${c[0]}</span>
+      <span class="ins-k">Plane</span><span class="ins-v">${lvlTxt}</span>
+      <span class="ins-k">Ordinal / Cluster</span><span class="ins-v">#${c[3]} · cl.${c[4] || "—"} (pos ${c[5] || "—"})</span>
+      <span class="ins-k">Color (Ascher)</span><span class="ins-v"><span class="swatch" style="background:${c[9]}"></span>${c[8] || "Missing"}${c[16] ? " (banded)" : ""}</span>
+      <span class="ins-k">Decimal Value</span><span class="ins-v" style="color:var(--accent);font-size:13px">${c[11].toLocaleString()}${c[17] ? " ★ Exact Sum" : ""}</span>
+      <span class="ins-k">Knots (S / L / E)</span><span class="ins-v">${c[12]} total (${c[13]}S · ${c[14]}L · ${c[15]}E)</span>
+      <span class="ins-k">Attachment</span><span class="ins-v">${attMap[c[6]] || c[6]}</span>
+      <span class="ins-k">Preservation</span><span class="ins-v" style="color:${(c[7]==="B"||c[7]==="R")?"var(--danger)":"inherit"}">${termMap[c[7]] || c[7]}</span>
+    </div>
+  `;
+}
+
+function pointToSegDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const l2 = dx * dx + dy * dy;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = ((px - x1) * dx + (py - y1) * dy) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function findCordAt(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const wx = (clientX - rect.left - cam.x) / cam.scale;
+  const wy = (clientY - rect.top - cam.y) / cam.scale;
+  let best = null, bestD = 12 / cam.scale;
+  for (const s of hitSegments) {
+    const d = viewMode === "tree"
+      ? Math.hypot(wx - s.x2, wy - s.y2)
+      : pointToSegDist(wx, wy, s.x1, s.y1, s.x2, s.y2);
+    if (d < bestD) { bestD = d; best = s.cord; }
+  }
+  return best;
+}
+
+function resizeCanvas() { draw(); }
+
+function bindEvents() {
+  ["searchInput", "siteFilter", "grammarFilter", "onlyTopSums", "onlyLinked"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderList);
+    document.getElementById(id).addEventListener("change", renderList);
+  });
+
+  document.getElementById("btnModeAnat").onclick = () => {
+    viewMode = "anatomical";
+    document.getElementById("btnModeAnat").classList.add("active");
+    document.getElementById("btnModeTree").classList.remove("active");
+    buildLayoutAndFit();
+  };
+  document.getElementById("btnModeTree").onclick = () => {
+    viewMode = "tree";
+    document.getElementById("btnModeTree").classList.add("active");
+    document.getElementById("btnModeAnat").classList.remove("active");
+    buildLayoutAndFit();
+  };
+  document.getElementById("colorMode").onchange = e => {
+    colorMode = e.target.value;
+    updateLegend();
+    draw();
+  };
+  document.getElementById("showSums").onchange = e => { showSums = e.target.checked; draw(); };
+  document.getElementById("btnFit").onclick = fitToView;
+  document.getElementById("btnZoomIn").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1.3);
+  document.getElementById("btnZoomOut").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1 / 1.3);
+
+  canvas.addEventListener("mousedown", e => {
+    isDragging = true;
+    dragStart = { x: e.clientX, y: e.clientY };
+    camStart = { x: cam.x, y: cam.y };
+  });
+  window.addEventListener("mousemove", e => {
+    if (isDragging) {
+      cam.x = camStart.x + (e.clientX - dragStart.x);
+      cam.y = camStart.y + (e.clientY - dragStart.y);
+      draw();
+      return;
+    }
+    const c = findCordAt(e.clientX, e.clientY);
+    if ((c?.[0] || null) !== (hoveredCord?.[0] || null)) {
+      hoveredCord = c;
+      if (!pinnedCord) showInspector(c, false);
+      draw();
+    }
+  });
+  window.addEventListener("mouseup", e => {
+    if (!isDragging) return;
+    const moved = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
+    isDragging = false;
+    if (moved < 4 && e.target === canvas) {
+      const c = findCordAt(e.clientX, e.clientY);
+      pinnedCord = c;
+      showInspector(c, !!c);
+      draw();
+    }
+  });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor);
+  }, { passive: false });
+
+  window.addEventListener("resize", resizeCanvas);
+}
+
+function zoomAt(sx, sy, factor) {
+  const newScale = Math.max(0.06, Math.min(8, cam.scale * factor));
+  const ratio = newScale / cam.scale;
+  cam.x = sx - (sx - cam.x) * ratio;
+  cam.y = sy - (sy - cam.y) * ratio;
+  cam.scale = newScale;
+  draw();
+}
+
+window.selectKhipu = selectKhipu;
+init();
+</script>
+</body>
+</html>

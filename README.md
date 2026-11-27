@@ -2,11 +2,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Disentangle-Lab/khipu-structural-graphs/actions/workflows/ci.yml/badge.svg)](https://github.com/Disentangle-Lab/khipu-structural-graphs/actions/workflows/ci.yml)
+[![Interactive Explorer](https://img.shields.io/badge/Explorer-Live%20GitHub%20Pages-0F766E.svg)](https://disentangle-lab.github.io/khipu-structural-graphs/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![Data: OKR](https://img.shields.io/badge/Data-Open%20Khipu%20Repository-0F766E.svg)](https://doi.org/10.5281/zenodo.18025748)
 [![Lab: Disentangle Lab](https://img.shields.io/badge/Lab-Disentangle%20Lab-7C3AED.svg)](#author--research-lab)
 
 > **Research advanced by Maria Contreras at Disentangle Lab.**  
+> 🧶 **Launch the [Interactive Khipu Structural Graph Explorer](https://disentangle-lab.github.io/khipu-structural-graphs/)** (all 619 khipus, true OKR Ascher textile RGB colors, anatomical & tree views, exact top-cord sum badges, and physical assembly jumps).  
 > 📄 Read the full working paper in [docs/DISENTANGLE_LAB_RESEARCH_NOTE.md](docs/DISENTANGLE_LAB_RESEARCH_NOTE.md) and our OKR data-integrity audit report in [docs/OKR_DATA_QUALITY_ISSUE.md](docs/OKR_DATA_QUALITY_ISSUE.md).
 
 Reproducible corpus-scale graph modeling, relational data audit, decimal knot decoding, preservation controls, and statistical hypothesis testing across all **619 khipus** in the public [Open Khipu Repository (OKR)](https://doi.org/10.5281/zenodo.18025748).
