@@ -574,6 +574,112 @@ def make_fig6():
     plt.close(fig)
 
 
+def make_fig7():
+    m2 = pd.read_csv(RES_DIR / "b3_fe_ols_logval_full.csv")
+    m1 = pd.read_csv(RES_DIR / "b3_fe_logit_knots_full.csv")
+    b1k = pd.read_csv(RES_DIR / "b1_topcords_by_khipu.csv")
+    b1t = pd.read_csv(RES_DIR / "b1_topcords_taxonomy.csv")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.3), gridspec_kw={"width_ratios": [1.22, 1.0]})
+
+    # Panel A: Multivariate FE-OLS on log10(cord_val) (N=36,984, G=588 khipus)
+    lbl_map = {
+        "is_top_cord": "Top cord (level ≤ 0)",
+        "has_subs_num": "Carries subsidiaries",
+        "is_first_in_cluster": "First cord in cluster",
+        "is_intact": "Intact cord (not B/R)",
+        "is_banded_num": "Multi-band color",
+        "is_subsidiary": "Subsidiary (level ≥ 2)",
+    }
+    order = ["is_top_cord", "has_subs_num", "is_first_in_cluster", "is_intact", "is_banded_num", "is_subsidiary"][::-1]
+    m2i = m2.set_index("predictor").loc[order]
+    y = np.arange(len(order))
+
+    ax1.axvline(0, color="#475569", linewidth=1.1, zorder=2)
+    for yi, pred in enumerate(order):
+        r = m2i.loc[pred]
+        lo, hi = parse_ci(r["ci95"])
+        v, p, fc = r["beta"], r["p_value"], r["fold_10beta"]
+        sig = p < 0.05
+        col = "#0F766E" if (sig and v > 0) else ("#DC2626" if (sig and v < 0) else "#94A3B8")
+        ax1.errorbar([v], [yi], xerr=[[v - lo], [hi - v]], fmt="o", color=col, ecolor=col,
+                     markersize=7.8, elinewidth=2.3, capsize=3.5, zorder=4)
+        star = "***" if p < 0.001 else ("**" if p < 0.01 else ("*" if p < 0.05 else "n.s."))
+        ax1.text(hi + 0.025, yi, f"{fc:.2f}× ({v:+.2f}) {star}", va="center", ha="left",
+                 fontsize=8.6, fontweight="bold" if sig else "normal", color="#1E293B")
+
+    # Inset summary box for Model 1A (FE-Logit on P[has_knots])
+    r_int = m1[m1["predictor"] == "is_intact"].iloc[0]
+    r_sub = m1[m1["predictor"] == "is_subsidiary"].iloc[0]
+    r_br = m1[m1["predictor"] == "has_subs_num"].iloc[0]
+    r_bd = m1[m1["predictor"] == "is_banded_num"].iloc[0]
+    box_txt = (
+        "FE-Logit on P(has knots) [N=50,876, G=491]:\n"
+        f"• Intact cord: OR = {r_int['OR']:.2f} (+{r_int['AME_pp']:.1f} pp***)\n"
+        f"• Carries subs: OR = {r_br['OR']:.2f} (+{r_br['AME_pp']:.1f} pp***)\n"
+        f"• Subsidiary: OR = {r_sub['OR']:.2f} (+{r_sub['AME_pp']:.1f} pp***)\n"
+        f"• Multi-band: OR = {r_bd['OR']:.2f} (p={r_bd['p_value']:.2f} n.s.)"
+    )
+    ax1.text(0.98, 0.05, box_txt, transform=ax1.transAxes, ha="right", va="bottom", fontsize=8.0,
+             bbox=dict(boxstyle="round,pad=0.4", facecolor="#F8FAFC", edgecolor="#CBD5E1"))
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([lbl_map[k] for k in order], fontsize=9.3)
+    ax1.set_xlabel("Within-khipu FE-OLS β on log10(decimal value) [khipu-clustered 95% CI]")
+    ax1.set_title("A. Multivariate Effects on Decimal Magnitude (N=36,984)")
+    ax1.set_xlim(-0.62, 1.25)
+
+    # Panel B: Two functional regimes among the 20 top-cord khipus (110 non-zero top cords)
+    sum_kids = set(b1k.loc[b1k["exact_adj"] > 0, "KHIPU_ID"])
+    t_sum = b1t[b1t["KHIPU_ID"].isin(sum_kids)]
+    t_non = b1t[~b1t["KHIPU_ID"].isin(sum_kids)]
+
+    cats = ["Summing regime\n(8 khipus, n=73 tops)", "Non-summing regime\n(12 khipus, n=37 tops)"]
+    exact_s = [int((t_sum["category"] == "1_Exact_adjacent_cluster").sum()), 0]
+    near_dmg = [int((t_sum["category"] == "5_Near_sum_with_broken_cords").sum()),
+                int((t_non["category"] == "5_Near_sum_with_broken_cords").sum())]
+    other_rule = [int(t_sum["category"].isin(["2_Exact_grand_total", "3_Exact_same_color_subset", "4_Exact_multi_cluster_2to6"]).sum()),
+                  int(t_non["category"].isin(["2_Exact_grand_total", "3_Exact_same_color_subset", "4_Exact_multi_cluster_2to6"]).sum())]
+    bundle = [int((t_sum["category"] == "6_Multi_topcord_bundle").sum()),
+              int((t_non["category"] == "6_Multi_topcord_bundle").sum())]
+    unexp = [int((t_sum["category"] == "7_Unexplained_or_non_summing").sum()),
+             int((t_non["category"] == "7_Unexplained_or_non_summing").sum())]
+
+    totals = np.array([len(t_sum), len(t_non)], dtype=float)
+    xb = np.arange(2)
+    w = 0.50
+    stacks = [
+        (np.array(exact_s) / totals * 100, "Exact adjacent cluster sum", "#0F766E"),
+        (np.array(near_dmg) / totals * 100, "Near-sum w/ broken cluster cords", "#14B8A6"),
+        (np.array(other_rule) / totals * 100, "Other exact rule (color/multi/grand)", "#2563EB"),
+        (np.array(bundle) / totals * 100, "Multi-top-cord bundle (≥3)", "#F59E0B"),
+        (np.array(unexp) / totals * 100, "Non-summing / unexplained", "#CBD5E1"),
+    ]
+    bottom = np.zeros(2)
+    for vals, lbl, col in stacks:
+        ax2.bar(xb, vals, w, bottom=bottom, label=lbl, color=col, alpha=0.92)
+        for xi, (bv, v) in enumerate(zip(bottom, vals)):
+            if v >= 10:
+                tc = "white" if col in ("#0F766E", "#2563EB") else "#0F172A"
+                ax2.text(xi, bv + v / 2, f"{v:.0f}%", ha="center", va="center", color=tc, fontweight="bold", fontsize=8.8)
+        bottom += vals
+
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels(cats, fontsize=9.2)
+    ax2.set_ylabel("Share of non-zero top cords (%)")
+    ax2.set_ylim(0, 108)
+    ax2.set_title("B. Top-Cord Regimes: Summing vs. Non-Summing Khipus")
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=1, frameon=False, fontsize=8.3)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=2.5)
+    fig.savefig(FIG_DIR / "fig7_multivariate_topcords.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     make_fig1()
     make_fig2()
@@ -581,4 +687,5 @@ if __name__ == "__main__":
     make_fig4()
     make_fig5()
     make_fig6()
-    print("Generated 6 figures in", FIG_DIR)
+    make_fig7()
+    print("Generated 7 figures in", FIG_DIR)

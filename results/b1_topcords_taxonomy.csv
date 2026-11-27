@@ -1,0 +1,111 @@
+KHIPU_ID,OKR_NUM,INV,PROVENANCE,CORD_ID,top_val,top_color,top_cluster_size,closest_adj_sum,deficit_top_minus_adj,rel_err,adj_n_damaged,adj_has_damaged,exact_adj,color_hit,multi_hit,multi_k,category
+1000021,KH0253,UR017,Leymebamba,3002620,10,AB,2,3.0,7.0,0.7,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000021,KH0253,UR017,Leymebamba,3002621,10,AB,2,3.0,7.0,0.7,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000023,KH0237,UR001,Leymebamba,3004794,400,W,1,400.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000024,KH0240,UR004,Leymebamba,3003159,91,MB,1,45.0,46.0,0.505,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000024,KH0240,UR004,Leymebamba,3003163,13,MB,7,0.0,13.0,1.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000024,KH0240,UR004,Leymebamba,3003164,30,MB,7,0.0,30.0,1.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000024,KH0240,UR004,Leymebamba,3003165,1,MB,7,0.0,1.0,1.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000024,KH0240,UR004,Leymebamba,3003166,73,MB,7,0.0,73.0,1.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000024,KH0240,UR004,Leymebamba,3003167,3,CB:AB,7,0.0,3.0,1.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000024,KH0240,UR004,Leymebamba,3003168,9,GG:MB,7,0.0,9.0,1.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000024,KH0240,UR004,Leymebamba,3003169,10,MB,7,0.0,10.0,1.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000024,KH0240,UR004,Leymebamba,3003354,19,MB,1,20.0,-1.0,0.053,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000034,KH0232,AS212,,3005595,5,MB,3,18.0,-13.0,2.6,0,0,0,0,0,,6_Multi_topcord_bundle
+1000034,KH0232,AS212,,3005596,4,MB:W,3,18.0,-14.0,3.5,0,0,0,0,0,,6_Multi_topcord_bundle
+1000034,KH0232,AS212,,3005597,2,W,3,18.0,-16.0,8.0,0,0,0,0,0,,6_Multi_topcord_bundle
+1000037,KH0235,AS215,Nazca,3005715,76,DB,1,76.0,0.0,0.0,2,1,1,0,0,,1_Exact_adjacent_cluster
+1000164,KH0217,AS199,,3016194,146,W,1,50.0,96.0,0.658,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000164,KH0217,AS199,,3016201,50,DB,1,50.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000164,KH0217,AS199,,3016208,327,MB,1,290.0,37.0,0.113,2,1,0,0,0,,5_Near_sum_with_broken_cords
+1000164,KH0217,AS199,,3016215,50,W,1,48.0,2.0,0.04,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000164,KH0217,AS199,,3016222,513,MB:W,1,513.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000164,KH0217,AS199,,3016229,463,DB :W,1,463.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000164,KH0217,AS199,,3016236,196,W,1,196.0,0.0,0.0,2,1,1,0,0,,1_Exact_adjacent_cluster
+1000164,KH0217,AS199,,3016243,489,MB,1,489.0,0.0,0.0,1,1,1,0,0,,1_Exact_adjacent_cluster
+1000164,KH0217,AS199,,3016250,587,MB:W,1,587.0,0.0,0.0,1,1,1,0,0,,1_Exact_adjacent_cluster
+1000164,KH0217,AS199,,3016257,492,W,1,493.0,-1.0,0.002,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000164,KH0217,AS199,,3016264,922,W,1,919.0,3.0,0.003,1,1,0,0,0,,5_Near_sum_with_broken_cords
+1000164,KH0217,AS199,,3016271,127,D0,1,127.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000166,KH0011,AS010,,3016337,33,LB:W,1,54.0,-21.0,0.636,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000166,KH0011,AS010,,3016354,21,LB:W,1,13.0,8.0,0.381,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000177,KH0072,AS061/MA036,,3016604,28,B:W,1,17.0,11.0,0.393,0,0,0,1,0,,2_Exact_grand_total
+1000183,KH0068,UR1057,,3038755,5,BB,1,0.0,5.0,1.0,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000183,KH0068,UR1057,,3038851,2,BB,1,3.0,-1.0,0.5,1,1,0,1,1,2.0,3_Exact_same_color_subset
+1000184,KH0014,AS013,,3017061,3,W,1,0.0,3.0,1.0,4,1,0,0,0,,7_Unexplained_or_non_summing
+1000214,KH0062,UR1051,Hacienda Ullujalla,3018257,454,AB,1,397.0,57.0,0.126,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000214,KH0062,UR1051,Hacienda Ullujalla,3018264,49,DB :W,1,47.0,2.0,0.041,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000214,KH0062,UR1051,Hacienda Ullujalla,3018271,50,DB -W,1,44.0,6.0,0.12,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000214,KH0062,UR1051,Hacienda Ullujalla,3018278,305,DB :W,1,307.0,-2.0,0.007,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000214,KH0062,UR1051,Hacienda Ullujalla,3018285,264,DB :AB,1,307.0,-43.0,0.163,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000239,KH0278,UR048,"""Pueblo Libre, Lim",3019536,25,MB:W,1,24.0,1.0,0.04,4,1,0,0,0,,5_Near_sum_with_broken_cords
+1000240,KH0277,UR047,"""Pueblo Libre, Lim",3019595,60,MB,1,60.0,0.0,0.0,1,1,1,1,0,,1_Exact_adjacent_cluster
+1000240,KH0277,UR047,"""Pueblo Libre, Lim",3019607,13,W,1,100.0,-87.0,6.692,1,1,0,0,0,,7_Unexplained_or_non_summing
+1000240,KH0277,UR047,"""Pueblo Libre, Lim",3019618,100,W,1,100.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000240,KH0277,UR047,"""Pueblo Libre, Lim",3019629,120,W,1,112.0,8.0,0.067,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024817,496,AB:W,1,451.0,45.0,0.091,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024824,375,AB:W,1,335.0,40.0,0.107,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024831,333,KB:W,1,335.0,-2.0,0.006,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024838,369,AB:W,1,369.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000293,KH0358,UR118,Paracas,3024845,458,KB:W,1,458.0,0.0,0.0,1,1,1,0,0,,1_Exact_adjacent_cluster
+1000293,KH0358,UR118,Paracas,3024852,514,AB:W,1,458.0,56.0,0.109,1,1,0,0,0,,5_Near_sum_with_broken_cords
+1000293,KH0358,UR118,Paracas,3024859,395,KB:W,1,395.0,0.0,0.0,2,1,1,1,0,,1_Exact_adjacent_cluster
+1000293,KH0358,UR118,Paracas,3024866,495,AB:W,1,395.0,100.0,0.202,2,1,0,0,0,,5_Near_sum_with_broken_cords
+1000293,KH0358,UR118,Paracas,3024873,504,KB:W,1,432.0,72.0,0.143,2,1,0,0,0,,5_Near_sum_with_broken_cords
+1000293,KH0358,UR118,Paracas,3024882,610,W:BL,1,498.0,112.0,0.184,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024889,497,W,1,498.0,-1.0,0.002,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024896,535,MB:W,1,538.0,-3.0,0.006,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024903,581,W,1,581.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000293,KH0358,UR118,Paracas,3024910,530,KB:W,1,581.0,-51.0,0.096,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000293,KH0358,UR118,Paracas,3024917,530,GG:MB,1,530.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000293,KH0358,UR118,Paracas,3024924,392,KB:W,1,392.0,0.0,0.0,2,1,1,1,0,,1_Exact_adjacent_cluster
+1000293,KH0358,UR118,Paracas,3024931,435,MB:AB,1,402.0,33.0,0.076,1,1,0,0,0,,5_Near_sum_with_broken_cords
+1000315,KH0109,UR1096,Pachacamac,3026827,14,VB:W,1,18.0,-4.0,0.286,1,1,0,0,0,,7_Unexplained_or_non_summing
+1000315,KH0109,UR1096,Pachacamac,3026834,19,MB:W,1,18.0,1.0,0.053,1,1,0,0,1,2.0,4_Exact_multi_cluster_2to6
+1000315,KH0109,UR1096,Pachacamac,3026841,60,MB:W,1,60.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000315,KH0109,UR1096,Pachacamac,3026848,15,MB:W,1,15.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000315,KH0109,UR1096,Pachacamac,3026855,12,VB:W,1,12.0,0.0,0.0,1,1,1,1,0,,1_Exact_adjacent_cluster
+1000315,KH0109,UR1096,Pachacamac,3026862,17,MB,1,17.0,0.0,0.0,2,1,1,0,0,,1_Exact_adjacent_cluster
+1000315,KH0109,UR1096,Pachacamac,3026869,45,W,1,45.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000315,KH0109,UR1096,Pachacamac,3026876,26,GG:W,1,26.0,0.0,0.0,1,1,1,1,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031317,30,LB:W,1,40.0,-10.0,0.333,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000345,KH0055,AS044,,3031324,40,LB:W,1,40.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031331,46,,1,43.0,3.0,0.065,1,1,0,0,0,,5_Near_sum_with_broken_cords
+1000345,KH0055,AS044,,3031338,34,LB:W,1,33.0,1.0,0.029,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031345,33,B-W,1,33.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031374,48,LB:W,1,49.0,-1.0,0.021,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031381,49,W,1,49.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031388,40,B:W,1,40.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031395,32,LB:B,1,32.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031402,76,LB:BL,1,76.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000345,KH0055,AS044,,3031409,66,B:BL,1,63.0,3.0,0.045,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000367,KH0085,AS072,"Rancho San Juan, I",3033724,460,,1,,,,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000367,KH0085,AS072,"Rancho San Juan, I",3033726,30,,1,,,,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000367,KH0085,AS072,"Rancho San Juan, I",3033727,40,,1,,,,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000367,KH0085,AS072,"Rancho San Juan, I",3033728,530,,1,,,,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000367,KH0085,AS072,"Rancho San Juan, I",3033729,520,,1,,,,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033392,192,KB,1,96.0,96.0,0.5,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033399,170,KB,1,55.0,115.0,0.676,1,1,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033411,10,KB,1,8.0,2.0,0.2,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033412,30,KB,1,16.0,14.0,0.467,0,0,0,0,1,2.0,4_Exact_multi_cluster_2to6
+1000369,KH0079,AS066,,3033414,50,KB,1,8.0,42.0,0.84,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033423,300,W,1,150.0,150.0,0.5,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033427,110,KB,1,55.0,55.0,0.5,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033436,50,W,1,25.0,25.0,0.5,0,0,0,0,1,2.0,4_Exact_multi_cluster_2to6
+1000369,KH0079,AS066,,3033454,102,W,1,51.0,51.0,0.5,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033463,10,KB,1,50.0,-40.0,4.0,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033472,14,W,1,52.0,-38.0,2.714,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033481,50,W,1,25.0,25.0,0.5,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033490,200,MB,1,100.0,100.0,0.5,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000369,KH0079,AS066,,3033503,32,,1,32.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000369,KH0079,AS066,,3033512,237,MB,1,237.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000369,KH0079,AS066,,3033530,40,MB,1,40.0,0.0,0.0,0,0,1,1,0,,1_Exact_adjacent_cluster
+1000369,KH0079,AS066,,3033539,200,KB,1,200.0,0.0,0.0,0,0,1,0,0,,1_Exact_adjacent_cluster
+1000369,KH0079,AS066,,3033548,50,KB,1,50.0,0.0,0.0,1,1,1,0,0,,1_Exact_adjacent_cluster
+1000369,KH0079,AS066,,3033557,32,W,1,32.0,0.0,0.0,1,1,1,1,0,,1_Exact_adjacent_cluster
+1000371,KH0080,AS067/MA029,,3033669,254,DB,1,196.0,58.0,0.228,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000371,KH0080,AS067/MA029,,3033678,169,,1,163.0,6.0,0.036,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000371,KH0080,AS067/MA029,,3033687,244,DB,1,158.0,86.0,0.352,0,0,0,0,0,,7_Unexplained_or_non_summing
+1000409,KH0381,UR141,,3035969,650,AB:W,1,622.0,28.0,0.043,7,1,0,0,0,,5_Near_sum_with_broken_cords
+1000409,KH0381,UR141,,3035978,340,MB:W,1,300.0,40.0,0.118,8,1,0,0,0,,5_Near_sum_with_broken_cords
+1000409,KH0381,UR141,,3035987,306,HB,1,294.0,12.0,0.039,5,1,0,0,0,,5_Near_sum_with_broken_cords

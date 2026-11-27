@@ -110,6 +110,15 @@ class TestPublishedArtifacts(unittest.TestCase):
         "f1_4_motifs_nmi_per_khipu.csv",
         "f1_4_nmi_summary.csv",
         "f1_4_sites_compressibility.csv",
+        "b1_topcords_taxonomy.csv",
+        "b1_topcords_by_khipu.csv",
+        "b2_motif_concentration.csv",
+        "b2_star_degree_distribution.csv",
+        "b2_star8_breakdown.csv",
+        "b3_fe_logit_knots_full.csv",
+        "b3_fe_logit_knots_rv.csv",
+        "b3_fe_ols_logval_full.csv",
+        "b3_fe_ols_logval_rv.csv",
     ]
 
     EXPECTED_FIGS = [
@@ -119,6 +128,7 @@ class TestPublishedArtifacts(unittest.TestCase):
         "fig4_interkhipu_network.png",
         "fig5_decimals_preservation.png",
         "fig6_linked_information.png",
+        "fig7_multivariate_topcords.png",
     ]
 
     def test_all_results_csvs_present_and_nonempty(self):

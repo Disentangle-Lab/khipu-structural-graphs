@@ -88,9 +88,27 @@ Each khipu is represented as a typed directed graph (`NetworkX`) separating prim
   - Standardized topological distance drops sharply (**`1.68` vs. `2.65`**, `p = 0.0005`), log cord-count difference halves (`0.65` vs. `1.29`, `p = 0.0005`), and shared chromatic grammar doubles (`50.0%` vs. `26.8%`, `p = 0.026`).
   - None of the 13 assemblies contain duplicate grand totals (`0/13`): tied khipus are complementary records at matched scales, not grand-total copies.
 - **Subtree motifs & two orthogonal information architectures (`next_to`):**
-  - Canonical rooted subtree hashing (AHU) across `7,528` branching L1 cords reveals strong motif concentration: `(())` (`64.4%`), `(()())` (`13.7%`), `(()()())` (`4.0%`), `((()))` (`2.7%`), and an intriguing 8-subsidiary star motif `(()()()()()()()())` (`126` cords, `1.67%`, outranking 5-, 6-, and 7-subsidiary stars).
+  - Canonical rooted subtree hashing (AHU) across branching L1 cords confirms pan-corpus concentration in `(())` (`64.2%`, `367` khipus), `(()())` (`13.9%`, `200` khipus), `(()()())` (`4.0%`, `107` khipus), and `((()))` (`2.7%`, `78` khipus) — while our concentration audit catches that **90.5% of the apparent 8-leaf star spike (`126` cords)** comes from just **2 single khipus** (`UR093` = 90, `HP038` = 24), preventing outlier overinterpretation.
   - Finite-sample-corrected excess Normalized Mutual Information (NMI) is highly positive across all three channels (`p = 0.0002`): sequential color transitions (`+0.261`), cluster position → color (`+0.099`), and color → knotting status (`+0.063`).
   - **Seriated (`A-B-C`) khipus** act as *fixed-schema relational tables* (**57.1%** exact cluster-template repetition, **`+0.273`** position→color NMI), whereas **Color-banded** khipus act as *Markov / run-length sequences* (`20.0%` template repetition, `−0.029` position→color NMI, **`+0.345`** sequential color NMI).
+
+---
+
+### 7. Multivariate Within-Khipu Fixed-Effects Models & Top-Cord Regimes
+
+![Multivariate Within-Khipu Models and Top-Cord Functional Regimes](figures/fig7_multivariate_topcords.png)
+
+- **Joint within-khipu FE-Logit on `P(has_knots)` (`N = 50,876` cords, `G = 491` khipus, khipu-clustered SEs):**
+  - **Intact cord:** `OR = 6.08` `[4.95, 7.47]`, `+27.7 pp` AME (`p < 10⁻⁶`).
+  - **Carries subsidiaries:** `OR = 2.16` `[1.52, 3.06]`, `+11.8 pp` (`p = 1.5×10⁻⁵`).
+  - **Subsidiary (`level ≥ 2`):** `OR = 1.99` `[1.38, 2.88]`, `+10.6 pp` (`p = 0.00026`).
+  - **Multi-band color (`p = 0.52`)** and **Recto vs. Verso (`p = 0.072`)** are non-significant under joint control.
+- **Joint within-khipu FE-OLS on `log10(cord_val)` (`N = 36,984` knotted cords, `G = 588` khipus, VIF ≤ 1.43):**
+  - **Top cord (`4.04×`, `p < 10⁻⁶`)**, **Carries subsidiaries (`1.37×`, `p = 2×10⁻⁶`)**, and **First cord in cluster (`1.22×`, `p = 0.0028`; `1.37×` in R/V subset)** carry systematically larger decimal magnitudes.
+  - **Subsidiaries (`0.36×`, `p < 10⁻⁶`)** and **multi-band cords (`0.75×`, `p = 0.00057`)** carry smaller values; **intactness (`1.01×`, `p = 0.81`)** and **Recto vs. Verso (`1.06×`, `p = 0.51`)** do not shift conditional magnitude.
+- **Two distinct top-cord regimes (`110` non-zero level `-1` top cords across `20` khipus):**
+  - **8 summing khipus (`73` top cords):** `50.7%` (`37/73`) match the exact adjacent cluster sum and another `15.1%` (`11/73`) are near-sums whose adjacent cluster contains damaged cords (`top_val > adj_sum` in `82.4%` of damaged non-exact clusters, `70.6%` within 25% of the sum vs. `39.2%` when intact).
+  - **12 non-summing khipus (`37` top cords):** `0/37` exact adjacent sums, including multi-top-cord bundles (`KH0240 / UR004`, `AS212`). Multi-cluster sums (`2..6` clusters) do not exceed permutation chance (`p = 0.17`).
 
 ---
 
@@ -112,9 +130,10 @@ khipu-structural-graphs/
 │   ├── fig3_sites_chromatic.png
 │   ├── fig4_interkhipu_network.png
 │   ├── fig5_decimals_preservation.png
-│   └── fig6_linked_information.png
+│   ├── fig6_linked_information.png
+│   └── fig7_multivariate_topcords.png
 ├── notebooks/
-│   └── khipu-exp.ipynb             # Complete executed notebook (44 cells, English)
+│   └── khipu-exp.ipynb             # Complete executed notebook (48 cells, English)
 ├── results/                        # English-header audit, hypothesis & deep-dive CSVs
 ├── src/
 │   ├── run_all.py                  # One-command pipeline runner (--download-db)
@@ -127,7 +146,10 @@ khipu-structural-graphs/
 │   ├── run_f1_2_preservation.py    # Broken vs. intact preservation controls
 │   ├── run_f1_3_linked_similarity.py # Linked khipus vs. same-site random pairs
 │   ├── run_f1_4_motifs_info.py     # AHU subtree isomorphism & NMI channels
-│   └── generate_figures.py         # Reproduces all 6 README figures from results/
+│   ├── run_b1_topcord_deepdive.py  # Top-cord regimes & broken-cord deficit audit
+│   ├── run_b2_star8_audit.py       # Forensic concentration audit of AHU motifs
+│   ├── run_b3_multivariate_models.py # Within-khipu FE-Logit & FE-OLS (clustered SEs)
+│   └── generate_figures.py         # Reproduces all 7 README figures from results/
 └── tests/
     └── test_invariants.py          # Unit, artifact, and full OKR graph invariant tests
 ```

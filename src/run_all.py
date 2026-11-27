@@ -22,6 +22,9 @@ SCRIPTS = [
     "run_f1_2_preservation.py",
     "run_f1_3_linked_similarity.py",
     "run_f1_4_motifs_info.py",
+    "run_b1_topcord_deepdive.py",
+    "run_b2_star8_audit.py",
+    "run_b3_multivariate_models.py",
 ]
 
 
