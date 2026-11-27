@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this repository, code, or findings, please cite it as below."
+title: "Structural Graphs of Andean Khipus: Relational Audit, Chromatic Grammars, Decimal Summation, and Preservation Controls on the Open Khipu Repository"
+type: software
+version: "0.2.0"
+date-released: "2026-11-27"
+license: MIT
+repository-code: "https://github.com/mcontrerasmalpar-pixel/khipu-structural-graphs"
+authors:
+  - family-names: "Contreras"
+    given-names: "Maria"
+    affiliation: "Disentangle Lab"
+keywords:
+  - khipu
+  - quipu
+  - graph-theory
+  - network-analysis
+  - open-khipu-repository
+  - digital-humanities
+  - information-theory
+references:
+  - type: dataset
+    title: "Open Khipu Repository (khipu.db)"
+    doi: "10.5281/zenodo.18025748"
+    url: "https://doi.org/10.5281/zenodo.18025748"

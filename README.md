@@ -1,11 +1,13 @@
 # Structural Graphs of Andean Khipus (Open Khipu Repository)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/mcontrerasmalpar-pixel/khipu-structural-graphs/actions/workflows/ci.yml/badge.svg)](https://github.com/mcontrerasmalpar-pixel/khipu-structural-graphs/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
 [![Data: OKR](https://img.shields.io/badge/Data-Open%20Khipu%20Repository-0F766E.svg)](https://doi.org/10.5281/zenodo.18025748)
 [![Lab: Disentangle Lab](https://img.shields.io/badge/Lab-Disentangle%20Lab-7C3AED.svg)](#author--research-lab)
 
-> **Research advanced by Maria Contreras at Disentangle Lab.**
+> **Research advanced by Maria Contreras at Disentangle Lab.**  
+> 📄 Read the full working paper in [docs/DISENTANGLE_LAB_RESEARCH_NOTE.md](docs/DISENTANGLE_LAB_RESEARCH_NOTE.md) and our OKR data-integrity audit report in [docs/OKR_DATA_QUALITY_ISSUE.md](docs/OKR_DATA_QUALITY_ISSUE.md).
 
 Reproducible corpus-scale graph modeling, relational data audit, decimal knot decoding, preservation controls, and statistical hypothesis testing across all **619 khipus** in the public [Open Khipu Repository (OKR)](https://doi.org/10.5281/zenodo.18025748).
 
@@ -96,9 +98,14 @@ Each khipu is represented as a typed directed graph (`NetworkX`) separating prim
 
 ```text
 khipu-structural-graphs/
+├── .github/workflows/ci.yml        # GitHub Actions CI (unit & artifact invariants + figure build)
+├── CITATION.cff                    # Machine-readable citation metadata
 ├── LICENSE                         # MIT License (Maria Contreras — Disentangle Lab)
 ├── README.md
 ├── pyproject.toml
+├── docs/
+│   ├── DISENTANGLE_LAB_RESEARCH_NOTE.md  # Working paper / short research note
+│   └── OKR_DATA_QUALITY_ISSUE.md         # Reproducible OKR data-quality report
 ├── figures/                        # High-DPI (300 DPI) figures embedded above
 │   ├── fig1_homophily_clusters.png
 │   ├── fig2_knots_hierarchy.png
@@ -109,44 +116,34 @@ khipu-structural-graphs/
 ├── notebooks/
 │   └── khipu-exp.ipynb             # Complete executed notebook (44 cells, English)
 ├── results/                        # English-header audit, hypothesis & deep-dive CSVs
-└── src/
-    ├── run_h1.py                   # Enriched graph loader + Hypothesis 1
-    ├── run_h2.py                   # Hypothesis 2 (hierarchy, R/V, twist, knots)
-    ├── run_h3.py                   # Hypothesis 3 (region/site topology + 5-fold CV)
-    ├── run_chromatic.py            # Chromatic grammar classifier (banded/seriated/hybrid)
-    ├── run_interkhipu.py           # Forensic audit of 41 inter-khipu links
-    ├── run_f1_1_decimals_sums.py   # Decimal decoding & top-cord / parent-sub sums
-    ├── run_f1_2_preservation.py    # Broken vs. intact preservation controls
-    ├── run_f1_3_linked_similarity.py # Linked khipus vs. same-site random pairs
-    ├── run_f1_4_motifs_info.py     # AHU subtree isomorphism & NMI channels
-    └── generate_figures.py         # Reproduces all 6 README figures from results/
+├── src/
+│   ├── run_all.py                  # One-command pipeline runner (--download-db)
+│   ├── run_h1.py                   # Enriched graph loader + Hypothesis 1
+│   ├── run_h2.py                   # Hypothesis 2 (hierarchy, R/V, twist, knots)
+│   ├── run_h3.py                   # Hypothesis 3 (region/site topology + 5-fold CV)
+│   ├── run_chromatic.py            # Chromatic grammar classifier (banded/seriated/hybrid)
+│   ├── run_interkhipu.py           # Forensic audit of 41 inter-khipu links
+│   ├── run_f1_1_decimals_sums.py   # Decimal decoding & top-cord / parent-sub sums
+│   ├── run_f1_2_preservation.py    # Broken vs. intact preservation controls
+│   ├── run_f1_3_linked_similarity.py # Linked khipus vs. same-site random pairs
+│   ├── run_f1_4_motifs_info.py     # AHU subtree isomorphism & NMI channels
+│   └── generate_figures.py         # Reproduces all 6 README figures from results/
+└── tests/
+    └── test_invariants.py          # Unit, artifact, and full OKR graph invariant tests
 ```
 
 ---
 
 ## Reproducing Locally
 
-1. Download the public `khipu.db` from the [Open Khipu Repository](https://github.com/khipulab/open-khipu-repository) (Zenodo DOI: [10.5281/zenodo.18025748](https://doi.org/10.5281/zenodo.18025748)) into `data/khipu.db`:
-   ```bash
-   mkdir -p data
-   curl -L "https://raw.githubusercontent.com/khipulab/open-khipu-repository/master/data/khipu.db" -o data/khipu.db
-   ```
-2. Install dependencies (`Python >= 3.10`):
+1. Install dependencies (`Python >= 3.10`):
    ```bash
    pip install -e .
    ```
-3. Run the analysis modules and regenerate all 6 figures:
+2. Run the entire pipeline (automatically downloads `khipu.db` from OKR if absent) and verify all invariants:
    ```bash
-   python src/run_h1.py
-   python src/run_h2.py
-   python src/run_h3.py
-   python src/run_chromatic.py
-   python src/run_interkhipu.py
-   python src/run_f1_1_decimals_sums.py
-   python src/run_f1_2_preservation.py
-   python src/run_f1_3_linked_similarity.py
-   python src/run_f1_4_motifs_info.py
-   python src/generate_figures.py
+   python src/run_all.py --download-db
+   python -m unittest discover -s tests -v
    ```
 
 ---
