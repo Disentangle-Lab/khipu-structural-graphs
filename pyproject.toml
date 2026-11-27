@@ -1,0 +1,12 @@
+[project]
+name = "khipu-structural-graphs"
+version = "0.1.0"
+description = "Structural graph modeling, data audit, and corpus-scale hypothesis testing on the Open Khipu Repository (OKR)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.8",
+    "networkx>=3.2",
+    "numpy>=1.26",
+    "pandas>=2.1",
+]

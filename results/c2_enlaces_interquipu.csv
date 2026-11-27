@@ -1,0 +1,42 @@
+src_KHIPU,src_INV,src_PROV,dst_KHIPU,dst_INV,dst_PROV,misma_serie,misma_prov,cita_en_notas,estado
+1000009,UR012,Leymebamba,1000008,UR013,Leymebamba,False,True,True,Confirmado_fisico
+1000010,UR015,Leymebamba,1000008,UR013,Leymebamba,False,True,True,Confirmado_fisico
+1000010,UR015,Leymebamba,1000009,UR012,Leymebamba,False,True,False,Confirmado_fisico
+1000011,UR014,Leymebamba,1000008,UR013,Leymebamba,False,True,True,Confirmado_fisico
+1000030,AS207B,,1000029,AS207A,,True,False,True,Confirmado_fisico
+1000044,AS101 - Part 2,Pachacamac,1000043,AS101 - Part 1,Pachacamac,True,True,True,Confirmado_fisico
+1000081,UR1124 Detail 1,Marquez,1000080,UR1124,Marquez,True,True,True,Confirmado_fisico
+1000085,AS128,Nazca,1000084,UR1127,Nazca,False,True,True,Confirmado_fisico
+1000109,UR1033E,,1000106,UR1033B,,True,False,True,Confirmado_fisico
+1000110,UR1033F,,1000106,UR1033B,,True,False,True,Confirmado_fisico
+1000110,UR1033F,,1000107,UR1033C,,True,False,True,Confirmado_fisico
+1000111,UR1033G,,1000106,UR1033B,,True,False,True,Confirmado_fisico
+1000111,UR1033G,,1000107,UR1033C,,True,False,True,Confirmado_fisico
+1000111,UR1033G,,1000110,UR1033F,,True,False,True,Confirmado_fisico
+1000112,AS137,Chuquitanta,1000106,UR1033B,,False,False,False,Arrastre_DB_falso
+1000112,AS137,Chuquitanta,1000107,UR1033C,,False,False,False,Arrastre_DB_falso
+1000112,AS137,Chuquitanta,1000110,UR1033F,,False,False,False,Arrastre_DB_falso
+1000113,UR1138,Ica,1000106,UR1033B,,False,False,False,Arrastre_DB_falso
+1000113,UR1138,Ica,1000107,UR1033C,,False,False,False,Arrastre_DB_falso
+1000113,UR1138,Ica,1000110,UR1033F,,False,False,False,Arrastre_DB_falso
+1000114,AS139,Pachacamac,1000106,UR1033B,,False,False,False,Arrastre_DB_falso
+1000114,AS139,Pachacamac,1000107,UR1033C,,False,False,False,Arrastre_DB_falso
+1000114,AS139,Pachacamac,1000110,UR1033F,,False,False,False,Arrastre_DB_falso
+1000115,UR1140,Nazca,1000106,UR1033B,,False,False,False,Arrastre_DB_falso
+1000115,UR1140,Nazca,1000107,UR1033C,,False,False,False,Arrastre_DB_falso
+1000115,UR1140,Nazca,1000110,UR1033F,,False,False,False,Arrastre_DB_falso
+1000136,UR1162B,Ica,1000135,UR1162A,Ica,True,True,True,Confirmado_fisico
+1000137,UR1163,Pachacamac,1000135,UR1162A,Ica,False,False,False,Arrastre_DB_falso
+1000197,AS026A,,1000198,AS026B,,True,False,True,Confirmado_fisico
+1000289,UR117B,Paracas,1000290,UR117C,Paracas,True,True,True,Confirmado_fisico
+1000291,UR117D,Paracas,1000290,UR117C,Paracas,True,True,True,Confirmado_fisico
+1000296,UR056B,,1000295,UR056A,,True,False,True,Confirmado_fisico
+1000297,UR056C,,1000296,UR056B,,True,False,True,Confirmado_fisico
+1000301,UR131B,Lluta Valley,1000300,UR131A,Lluta Valley,True,True,True,Confirmado_fisico
+1000302,UR131C,Lluta Valley,1000301,UR131B,Lluta Valley,True,True,True,Confirmado_fisico
+1000305,UR029,Atarco,1000304,UR028,Atarco,False,True,True,Confirmado_fisico
+1000306,UR024,Atarco,1000305,UR029,Atarco,False,True,True,Confirmado_fisico
+1000307,UR023,Atarco,1000306,UR024,Atarco,False,True,True,Confirmado_fisico
+1000309,UR057,Atarco,1000307,UR023,Atarco,False,True,True,Confirmado_fisico
+1000555,UR244,Pachacamac,1000548,UR243,Pachacamac,False,True,True,Confirmado_fisico
+1000556,UR246,Pachacamac,1000555,UR244,Pachacamac,False,True,True,Confirmado_fisico

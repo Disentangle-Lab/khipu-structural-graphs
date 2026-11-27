@@ -1,0 +1,13 @@
+variable,bloque,N,North,Central,SouthCentral,South,H,eps2,p_perm
+n_cords,topología,300,125.5,30.0,35.0,57.5,31.98,0.0979,0.0002
+max_depth,topología,300,3.0,3.0,3.0,3.0,21.37,0.0621,0.0002
+subsidiary_frac,topología,300,0.202,0.03,0.103,0.308,26.69,0.08,0.0002
+branching_rate,topología,300,0.209,0.031,0.093,0.288,25.53,0.0761,0.0002
+mean_cluster_size,topología,298,6.348,5.333,5.171,5.5,3.01,0.0,0.39292
+has_top_cords,topología,300,0.0,0.0,0.0,0.0,8.03,0.017,0.04819
+knot_cord_frac,codificación,300,0.787,0.836,0.833,0.796,3.05,0.0002,0.39272
+mean_knots_knotted,codificación,291,2.04,2.265,2.913,2.058,14.1,0.0387,0.0014
+color_entropy,codificación,299,2.804,2.045,2.036,1.921,11.48,0.0288,0.0076
+banded_frac,codificación,299,0.0,0.0,0.0,0.0,2.25,0.0,0.52649
+recto_frac,codificación,199,0.446,0.737,0.682,0.455,0.77,0.0,0.86203
+intra_color_excess,codificación,260,0.102,0.038,0.067,0.119,6.35,0.0131,0.09518

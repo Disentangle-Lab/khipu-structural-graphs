@@ -1,0 +1,13 @@
+variable,bloque,N,Leymebamba,Puruchuco,Pachacamac,Incahuasi,Ica/Circum-Ica,H,eps2,p_perm
+n_cords,topología,173,122.0,32.0,27.0,82.5,26.0,20.23,0.0966,0.0004
+max_depth,topología,173,4.0,2.0,3.0,4.0,3.0,42.24,0.2276,0.0002
+subsidiary_frac,topología,173,0.278,0.0,0.037,0.229,0.106,29.3,0.1506,0.0002
+branching_rate,topología,173,0.25,0.0,0.038,0.213,0.106,25.97,0.1308,0.0002
+mean_cluster_size,topología,173,5.909,4.46,5.0,5.5,5.25,1.81,0.0,0.77125
+has_top_cords,topología,173,0.0,0.0,0.0,0.0,0.0,22.57,0.1105,0.0008
+knot_cord_frac,codificación,173,0.778,0.664,0.852,0.789,0.909,19.74,0.0937,0.0006
+mean_knots_knotted,codificación,169,1.942,1.667,3.917,2.942,2.708,13.18,0.056,0.0116
+color_entropy,codificación,173,2.419,2.434,1.486,2.151,1.757,17.08,0.0779,0.0018
+banded_frac,codificación,173,0.0,0.0,0.0,0.0,0.0,3.09,0.0,0.54609
+recto_frac,codificación,98,0.464,1.0,0.0,1.0,0.45,10.9,0.0742,0.0146
+intra_color_excess,codificación,150,0.083,-0.119,0.097,0.042,0.043,16.86,0.0887,0.0026

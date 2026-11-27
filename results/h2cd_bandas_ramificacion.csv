@@ -1,0 +1,8 @@
+comparacion,n_quipus,media_A,media_B,diff_A_menos_B,ic95,pct_A_gt_B,p_perm
+Bandas vs Monocroma -> has_knots (todas),167,0.7829,0.7095,0.0734,"[+0.0272, +0.1208]",63.5,0.0032
+Bandas vs Monocroma -> n_knots | tiene,145,3.0112,3.4037,-0.3925,"[-0.7583, +0.0233]",26.9,0.04299
+Bandas vs Monocroma -> tiene subsidiarias (L1),127,0.2296,0.2392,-0.0095,"[-0.0457, +0.0293]",28.3,0.62667
+Bandas vs Monocroma -> 1ra del cluster (L1),126,0.2134,0.2158,-0.0024,"[-0.0580, +0.0554]",31.7,0.92821
+Con subsidiarias vs Hoja -> has_knots (L1),376,0.8434,0.6985,0.1449,"[+0.1183, +0.1726]",68.1,0.0002
+Con subsidiarias vs Hoja -> n_knots | tiene (L1),354,3.6349,3.2676,0.3673,"[+0.1486, +0.5856]",55.9,0.0016
+1ra del cluster vs Resto -> has_knots (L1),593,0.7297,0.7581,-0.0284,"[-0.0489, -0.0096]",37.4,0.0048

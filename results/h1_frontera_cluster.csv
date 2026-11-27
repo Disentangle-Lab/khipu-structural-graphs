@@ -1,0 +1,5 @@
+atributo,n_quipus_pareados,intra_media,inter_media,caida_frontera,ic95,pct_intra_gt_inter,p_perm
+primary_color,471,0.4597,0.2669,0.1928,"[+0.1588, +0.2273]",68.6,0.0002
+attachment_RV,138,0.8393,0.7532,0.0861,"[+0.0426, +0.1289]",58.7,0.0006
+twist_SZ,19,0.9342,0.8164,0.1178,"[+0.0355, +0.2096]",57.9,0.0186
+has_knots,422,0.7618,0.6468,0.115,"[+0.0871, +0.1427]",67.1,0.0002
