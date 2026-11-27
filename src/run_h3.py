@@ -223,7 +223,7 @@ def run_h3(graphs, khipu, regions_dc, archive_dc):
     pd.set_option("display.max_columns", 20)
     pd.set_option("display.width", 220)
 
-    print("=== HIPÓTESIS 3: FIRMA TOPOLÓGICA POR REGIÓN Y SITIO ARQUEOLÓGICO ===\n")
+    print("=== HYPOTHESIS 3: TOPOLOGICAL SIGNATURE BY REGION & SITE ===\n")
 
     topo_feats = [
         "n_cords", "max_depth", "subsidiary_frac", "branching_rate",
@@ -289,14 +289,14 @@ def run_h3(graphs, khipu, regions_dc, archive_dc):
     print("\n--- H3c: Separabilidad predictiva (5-fold CV balanced accuracy vs. azar) ---")
     cv_rows = []
     for target_name, sub_df, y_col in [
-        ("Macro-región (4 clases)", sub_reg, "region"),
-        ("Sitio arqueológico (5 clases)", sub_site, "site_group"),
+        ("Macro-region (4 classes)", sub_reg, "region"),
+        ("Archaeological site (5 classes)", sub_site, "site_group"),
     ]:
         y = sub_df[y_col].values
         chance = 1.0 / len(np.unique(y))
         for feat_name, cols in [
-            ("Solo topología pura", topo_feats),
-            ("Topología + codificación", all_feats),
+            ("Pure topology only", topo_feats),
+            ("Topology + coding", all_feats),
         ]:
             X = sub_df[cols].values.astype(float)
             # Log-transform skewed size variables

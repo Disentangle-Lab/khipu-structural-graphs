@@ -1,0 +1,421 @@
+"""Generate publication-quality figures for the README from computed CSV results."""
+
+from pathlib import Path
+import re
+import numpy as np
+import pandas as pd
+import networkx as nx
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+
+_HERE = Path(__file__).resolve().parent
+PROJ_DIR = _HERE if ((_HERE / "out").exists() or (_HERE / "results").exists()) else _HERE.parent
+RES_DIR = PROJ_DIR / "out" if (PROJ_DIR / "out").exists() else PROJ_DIR / "results"
+FIG_DIR = PROJ_DIR / "figures"
+FIG_DIR.mkdir(exist_ok=True)
+
+plt.rcParams.update({
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "axes.edgecolor": "#CBD5E1",
+    "axes.linewidth": 0.9,
+    "axes.grid": True,
+    "grid.color": "#E2E8F0",
+    "grid.linestyle": "--",
+    "grid.linewidth": 0.6,
+    "axes.axisbelow": True,
+    "font.family": "DejaVu Sans",
+    "font.size": 10,
+    "axes.titlesize": 11.5,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 10,
+    "xtick.color": "#334155",
+    "ytick.color": "#334155",
+    "text.color": "#0F172A",
+})
+
+
+def parse_ci(ci_str: str) -> tuple[float, float]:
+    nums = re.findall(r"[+-]?\d+\.\d+", str(ci_str))
+    return float(nums[0]), float(nums[1])
+
+
+def make_fig1():
+    h1 = pd.read_csv(RES_DIR / "h1_homophily.csv") if (RES_DIR / "h1_homophily.csv").exists() else pd.read_csv(RES_DIR / "h1_homofilia.csv")
+    hb = pd.read_csv(RES_DIR / "h1_frontera_cluster.csv")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    # Panel A: Excess homophily over within-khipu null
+    sel = [
+        ("primary_color", "next_to (intra_cluster)", "Color — Intra-cluster"),
+        ("primary_color", "next_to (inter_cluster)", "Color — Inter-cluster (boundary)"),
+        ("primary_color", "suspends_from (padre->hija)", "Color — Parent → Subsidiary"),
+        ("attachment_RV", "next_to (intra_cluster)", "Recto/Verso — Intra-cluster"),
+        ("attachment_RV", "next_to (inter_cluster)", "Recto/Verso — Inter-cluster"),
+        ("has_knots", "next_to (intra_cluster)", "Has knots — Intra-cluster"),
+        ("has_knots", "next_to (inter_cluster)", "Has knots — Inter-cluster"),
+        ("has_knots", "suspends_from (padre->hija)", "Has knots — Parent → Subsidiary"),
+    ]
+    rows = []
+    for attr, edge, lbl in sel:
+        r = h1[(h1["atributo"] == attr) & (h1["arista"] == edge)].iloc[0]
+        lo, hi = parse_ci(r["ic95"])
+        rows.append((lbl, r["exceso_macro"] * 100, lo * 100, hi * 100, r["p_perm"], int(r["n_quipus"])))
+    rows = rows[::-1]
+
+    y = np.arange(len(rows))
+    vals = [r[1] for r in rows]
+    err_lo = [r[1] - r[2] for r in rows]
+    err_hi = [r[3] - r[1] for r in rows]
+    colors = ["#DC2626" if v < 0 else ("#0F766E" if "Parent" in r[0] else "#2563EB") for r, v in zip(rows, vals)]
+
+    ax1.axvline(0, color="#475569", linewidth=1.1, zorder=2)
+    ax1.barh(y, vals, color=colors, height=0.62, alpha=0.88, zorder=3)
+    ax1.errorbar(vals, y, xerr=[err_lo, err_hi], fmt="none", ecolor="#0F172A", elinewidth=1.3, capsize=3, zorder=4)
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([r[0] for r in rows], fontsize=9.5)
+    ax1.set_xlabel("Excess match rate over within-khipu null (percentage points)")
+    ax1.set_title("A. Structural Homophily vs. Within-Khipu Null (95% CI)")
+    ax1.set_xlim(-9.5, 31)
+
+    for yi, (lbl, v, lo, hi, p, nq) in enumerate(rows):
+        star = "***" if p < 0.001 else ("**" if p < 0.01 else ("*" if p < 0.05 else "n.s."))
+        offset = max(hi, 0.0) + 0.8
+        ax1.text(offset, yi, f"{v:+.1f} pp {star} (n={nq})", va="center", ha="left", fontsize=8.5, color="#1E293B")
+
+    # Panel B: Paired cluster-boundary drop (intra -> inter)
+    b_map = {
+        "primary_color": "Primary color",
+        "twist_SZ": "Cord twist (S/Z)",
+        "has_knots": "Has knots",
+        "attachment_RV": "Attachment (R/V)",
+    }
+    hb = hb.copy()
+    hb["label"] = hb["atributo"].map(b_map)
+    hb = hb.sort_values("caida_frontera", ascending=True)
+
+    y2 = np.arange(len(hb))
+    intra_v = hb["intra_media"].values * 100
+    inter_v = hb["inter_media"].values * 100
+    drops = hb["caida_frontera"].values * 100
+
+    for yi, (iv, ev, dr, nq) in enumerate(zip(intra_v, inter_v, drops, hb["n_quipus_pareados"])):
+        ax2.plot([ev, iv], [yi, yi], color="#64748B", linewidth=2.4, zorder=2)
+        ax2.scatter([iv], [yi], color="#2563EB", s=75, zorder=4, label="Intra-cluster" if yi == 0 else "")
+        ax2.scatter([ev], [yi], color="#EA580C", s=75, zorder=4, label="Inter-cluster boundary" if yi == 0 else "")
+        mid = (iv + ev) / 2
+        ax2.text(mid, yi + 0.18, f"−{dr:.1f} pp (n={int(nq)})", ha="center", va="bottom",
+                 fontsize=8.8, fontweight="bold", color="#0F172A")
+
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels(hb["label"], fontsize=9.5)
+    ax2.set_xlabel("Observed adjacent-cord match rate (%)")
+    ax2.set_title("B. Match Rate Drop at Cluster Boundaries (Paired)")
+    ax2.set_xlim(18, 102)
+    ax2.set_ylim(-0.95, len(hb) - 0.25)
+    ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.8)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=2.5)
+    fig.savefig(FIG_DIR / "fig1_homophily_clusters.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def make_fig2():
+    h2a_pool = pd.read_csv(RES_DIR / "h2a_niveles_agregado.csv")
+    h2a_pair = pd.read_csv(RES_DIR / "h2a_niveles_pareado.csv")
+    h2b = pd.read_csv(RES_DIR / "h2b_binaria_nudos.csv")
+    h2cd = pd.read_csv(RES_DIR / "h2cd_bandas_ramificacion.csv")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.1), gridspec_kw={"width_ratios": [1.05, 1.25]})
+
+    # Panel A: Knot type composition by hierarchy plane + mean knots
+    order = ["top_le0", "pendant_L1", "subsidiary_L2plus"]
+    labels = ["Top cords\n(level ≤ 0)\nn=232", "Level-1 pendants\n(level = 1)\nn=38,854", "Subsidiaries\n(level ≥ 2)\nn=15,317"]
+    df_a = h2a_pool.set_index("grupo").loc[order]
+
+    x = np.arange(len(order))
+    s_pct = df_a["pct_S"].values
+    l_pct = df_a["pct_L"].values
+    e_pct = df_a["pct_E"].values
+    oth_pct = np.maximum(0, 100 - s_pct - l_pct - e_pct)
+
+    w = 0.54
+    ax1.bar(x, s_pct, w, label="Single knots (S)", color="#1D4ED8", alpha=0.9)
+    ax1.bar(x, l_pct, w, bottom=s_pct, label="Long knots (L)", color="#0EA5E9", alpha=0.9)
+    ax1.bar(x, e_pct, w, bottom=s_pct + l_pct, label="Figure-eight (E)", color="#F59E0B", alpha=0.95)
+    ax1.bar(x, oth_pct, w, bottom=s_pct + l_pct + e_pct, label="Other", color="#CBD5E1")
+
+    for xi, (sv, lv, ev, mk) in enumerate(zip(s_pct, l_pct, e_pct, df_a["nudos_media_si_tiene"])):
+        ax1.text(xi, sv / 2, f"{sv:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=9)
+        ax1.text(xi, sv + lv / 2, f"{lv:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.8)
+        if ev >= 4.5:
+            ax1.text(xi, sv + lv + ev / 2, f"{ev:.1f}%", ha="center", va="center", color="#0F172A", fontweight="bold", fontsize=8.5)
+        ax1.text(xi, 102.5, f"μ = {mk:.2f} knots", ha="center", va="bottom", fontsize=9, fontweight="bold", color="#0F172A")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=9)
+    ax1.set_ylabel("Share of knots by type (%)")
+    ax1.set_ylim(0, 114)
+    ax1.set_title("A. Knot Composition & Magnitude Across Hierarchy")
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.27), ncol=2, frameon=False, fontsize=8.8)
+
+    # Panel B: Paired within-khipu effects on P(has_knots)
+    def get_row(df, key):
+        r = df[df["comparacion"] == key].iloc[0]
+        lo, hi = parse_ci(r["ic95"])
+        return r["diff_A_menos_B"] * 100, lo * 100, hi * 100, r["p_perm"], int(r["n_quipus"])
+
+    r_rv = h2b[h2b["prueba"].str.contains("Fijación.*Tiene nudos")].iloc[0]
+    lo_rv, hi_rv = parse_ci(r_rv["ic95_diff"])
+    r_dir = h2b[h2b["prueba"].str.contains("Fijación.*Dir nudo")].iloc[0]
+    lo_dir, hi_dir = parse_ci(r_dir["ic95_diff"])
+
+    forest = [
+        ("Branching L1 vs. Leaf L1\n(P[has knots])", *get_row(h2cd, "Con subsidiarias vs Hoja -> has_knots (L1)")),
+        ("Color-banded vs. Monochrome\n(P[has knots])", *get_row(h2cd, "Bandas vs Monocroma -> has_knots (todas)")),
+        ("Recto (R) vs. Verso (V)\n(P[has knots], within-khipu)", r_rv["diff_pareada_macro"] * 100, lo_rv * 100, hi_rv * 100, r_rv["p_perm_pareado"], int(r_rv["n_quipus_con_ambos_x"])),
+        ("Recto (R) vs. Verso (V)\n(P[knot dir = S], within-khipu)", r_dir["diff_pareada_macro"] * 100, lo_dir * 100, hi_dir * 100, r_dir["p_perm_pareado"], int(r_dir["n_quipus_con_ambos_x"])),
+        ("L1 Pendant vs. Subsidiary\n(P[has knots], Simpson's paradox)", *get_row(h2a_pair, "L1 vs Sub (has_knots)")),
+        ("First cord in cluster vs. Rest\n(P[has knots], L1)", *get_row(h2cd, "1ra del cluster vs Resto -> has_knots (L1)")),
+    ][::-1]
+
+    y2 = np.arange(len(forest))
+    ax2.axvline(0, color="#475569", linewidth=1.1, zorder=2)
+    for yi, (lbl, v, lo, hi, p, nq) in enumerate(forest):
+        sig = p < 0.05
+        col = "#0F766E" if (sig and v > 0) else ("#DC2626" if (sig and v < 0) else "#94A3B8")
+        ax2.errorbar([v], [yi], xerr=[[v - lo], [hi - v]], fmt="o", color=col, ecolor=col,
+                     markersize=7.5, elinewidth=2.2, capsize=3.5, zorder=4)
+        star = "***" if p < 0.001 else ("**" if p < 0.01 else ("*" if p < 0.05 else "n.s."))
+        ax2.text(hi + 0.7, yi, f"{v:+.1f} pp {star} (n={nq})", va="center", ha="left", fontsize=8.5, color="#1E293B")
+
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels([f[0] for f in forest], fontsize=8.8)
+    ax2.set_xlabel("Paired within-khipu difference (percentage points, 95% CI)")
+    ax2.set_title("B. Paired Within-Khipu Effects on Knotting & Direction")
+    ax2.set_xlim(-8, 28)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=2.4)
+    fig.savefig(FIG_DIR / "fig2_knots_hierarchy.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def make_fig3():
+    chrom = pd.read_csv(RES_DIR / "c1_patrones_cromaticos.csv")
+    reg_rename = {
+        "Seriado (A-B-C)": "Seriated (A-B-C)",
+        "Bloques monocromos": "Color-banded",
+        "Híbrido (bloques seriados)": "Hybrid (banded+seriated)",
+        "Sin patrón fuerte": "Unstructured",
+    }
+    chrom["regime_en"] = chrom["regimen"].replace(reg_rename)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.0), gridspec_kw={"width_ratios": [1.2, 1.0]})
+
+    # Panel A: Chromatic grammar share by archaeological site
+    sites = ["Puruchuco", "Pachacamac", "Ica/Circum-Ica", "Incahuasi", "Leymebamba"][::-1]
+    reg_order = ["Seriated (A-B-C)", "Color-banded", "Hybrid (banded+seriated)", "Unstructured"]
+    pal = {
+        "Seriated (A-B-C)": "#EA580C",
+        "Color-banded": "#2563EB",
+        "Hybrid (banded+seriated)": "#7C3AED",
+        "Unstructured": "#CBD5E1",
+    }
+    sub = chrom[chrom["site_group"].isin(sites)]
+    ct = pd.crosstab(sub["site_group"], sub["regime_en"]).reindex(index=sites, columns=reg_order, fill_value=0)
+    pct = 100 * ct.div(ct.sum(axis=1), axis=0)
+
+    y = np.arange(len(sites))
+    left = np.zeros(len(sites))
+    for reg in reg_order:
+        vals = pct[reg].values
+        ax1.barh(y, vals, left=left, height=0.58, label=reg, color=pal[reg], alpha=0.92)
+        for yi, (lv, v) in enumerate(zip(left, vals)):
+            if v >= 11:
+                tc = "white" if reg != "Unstructured" else "#334155"
+                ax1.text(lv + v / 2, yi, f"{v:.0f}%", ha="center", va="center", color=tc, fontweight="bold", fontsize=8.8)
+        left += vals
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([f"{s} (n={int(ct.loc[s].sum())})" for s in sites], fontsize=9.5)
+    ax1.set_xlabel("Share of khipus by chromatic grammar (%)")
+    ax1.set_xlim(0, 100)
+    ax1.set_title("A. Chromatic Grammars Across Major Archaeological Sites")
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.27), ncol=2, frameon=False, fontsize=8.8)
+
+    # Panel B: Structural coupling (subsidiary_frac & top cords by chromatic grammar)
+    g_order = ["Seriated (A-B-C)", "Unstructured", "Color-banded", "Hybrid (banded+seriated)"]
+    g_short = ["Seriated\n(A-B-C)\nn=147", "Unstructured\n\nn=111", "Color-banded\n(A-A-A)\nn=166", "Hybrid\n(banded+ser.)\nn=43"]
+    sub_med = [chrom.loc[chrom["regime_en"] == r, "subsidiary_frac"].median() * 100 for r in g_order]
+    top_pct = [chrom.loc[chrom["regime_en"] == r, "has_top_cords"].mean() * 100 for r in g_order]
+    med_n = [chrom.loc[chrom["regime_en"] == r, "n_cords"].median() for r in g_order]
+
+    x2 = np.arange(len(g_order))
+    w = 0.36
+    b1 = ax2.bar(x2 - w / 2, sub_med, w, label="Median subsidiary share (%)", color="#0F766E", alpha=0.9)
+    b2 = ax2.bar(x2 + w / 2, top_pct, w, label="Khipus with top cords (%)", color="#F59E0B", alpha=0.92)
+
+    for rect, v in zip(b1, sub_med):
+        ax2.text(rect.get_x() + rect.get_width() / 2, v + 0.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    for rect, v in zip(b2, top_pct):
+        ax2.text(rect.get_x() + rect.get_width() / 2, v + 0.6, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+    for xi, mn in enumerate(med_n):
+        ax2.text(xi, 26.8, f"med. {mn:.0f} cords", ha="center", va="bottom", fontsize=8.2, color="#475569", style="italic")
+
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(g_short, fontsize=8.8)
+    ax2.set_ylabel("Percentage (%)")
+    ax2.set_ylim(0, 30)
+    ax2.set_title("B. Chromatic Grammar Couples with Tree Branching")
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.27), ncol=1, frameon=False, fontsize=8.8)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=2.4)
+    fig.savefig(FIG_DIR / "fig3_sites_chromatic.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def make_fig4():
+    df_ik = pd.read_csv(RES_DIR / "c2_enlaces_interquipu.csv")
+
+    G = nx.Graph()
+    node_lbl = {}
+    node_status = {}
+    for _, r in df_ik.iterrows():
+        u, v = int(r["src_KHIPU"]), int(r["dst_KHIPU"])
+        is_fake = r["estado"] in ("Arrastre_DB_falso", "False_DB_dragdown")
+        G.add_edge(u, v, fake=is_fake)
+        node_lbl[u] = f"{r['src_INV']}"
+        node_lbl[v] = f"{r['dst_INV']}"
+        if u not in node_status:
+            node_status[u] = "fake" if is_fake else "real"
+        elif not is_fake:
+            node_status[u] = "real"
+        if v not in node_status:
+            node_status[v] = "real"
+
+    # Lay out connected components cleanly on a well-spaced 3-row grid with uncrossed chains
+    comps = sorted(nx.connected_components(G), key=len, reverse=True)
+    pos = {}
+    grid_coords = [
+        (0.4, 2.5), (3.8, 2.5), (6.8, 2.5), (9.5, 2.5),
+        (0.2, 0.2), (2.5, 0.2), (4.8, 0.2), (7.1, 0.2), (9.4, 0.2),
+        (0.6, -1.7), (3.0, -1.7), (5.4, -1.7), (7.8, -1.7),
+    ]
+    comp_titles = []
+    for idx, comp in enumerate(comps):
+        sub = G.subgraph(comp)
+        cx, cy = grid_coords[idx]
+        if len(comp) == 9:
+            real_n = [n for n in sorted(comp) if node_status[n] == "real"]
+            fake_n = [n for n in sorted(comp) if node_status[n] == "fake"]
+            for i, n in enumerate(real_n):
+                ang = np.pi / 2 + 2 * np.pi * i / len(real_n)
+                pos[n] = (cx - 0.60 + 0.58 * np.cos(ang), cy + 0.52 * np.sin(ang))
+            for i, n in enumerate(fake_n):
+                pos[n] = (cx + 1.05, cy + 0.68 - i * 0.46)
+            comp_titles.append((cx + 0.22, cy + 1.02, "UR1033 (5 real) + 4 DB drag-downs"))
+        elif len(comp) == 5:
+            # Uncrossed 5-node Atarco chain ordered along the path
+            ends = [n for n in sub.nodes() if sub.degree(n) == 1]
+            chain = nx.shortest_path(sub, ends[0], ends[1]) if len(ends) == 2 else sorted(comp)
+            xs = np.linspace(cx - 1.05, cx + 1.05, len(chain))
+            ys = [cy + (0.22 if i % 2 == 0 else -0.22) for i in range(len(chain))]
+            for n, x0, y0 in zip(chain, xs, ys):
+                pos[n] = (x0, y0)
+            comp_titles.append((cx, cy + 0.85, "Atarco (5-khipu chain)"))
+        elif len(comp) == 4:
+            # Leymebamba hub-and-triangle
+            hub = 1000008
+            others = [n for n in sorted(comp) if n != hub]
+            pos[hub] = (cx, cy + 0.05)
+            for i, n in enumerate(others):
+                ang = np.pi / 2 + 2 * np.pi * i / 3
+                pos[n] = (cx + 0.72 * np.cos(ang), cy + 0.05 + 0.56 * np.sin(ang))
+            comp_titles.append((cx, cy + 0.90, "Leymebamba (LC1-257)"))
+        elif len(comp) == 3:
+            # Horizontal 3-node path/star
+            ends = [n for n in sub.nodes() if sub.degree(n) == 1]
+            if len(ends) == 2:
+                chain = nx.shortest_path(sub, ends[0], ends[1])
+            else:
+                chain = sorted(comp)
+            for i, n in enumerate(chain):
+                pos[n] = (cx - 0.70 + i * 0.70, cy + (0.14 if i == 1 else -0.10))
+            provs = sorted({
+                str(r["src_PROV"]) for _, r in df_ik.iterrows()
+                if r["src_KHIPU"] in comp and r["estado"] not in ("Arrastre_DB_falso", "False_DB_dragdown") and pd.notna(r["src_PROV"]) and str(r["src_PROV"]).strip()
+            } | {
+                str(r["dst_PROV"]) for _, r in df_ik.iterrows()
+                if r["dst_KHIPU"] in comp and r["estado"] not in ("Arrastre_DB_falso", "False_DB_dragdown") and pd.notna(r["dst_PROV"]) and str(r["dst_PROV"]).strip()
+            })
+            title = "Ica (2 real) + 1 drag-down" if 1000137 in comp else (provs[0] if provs else node_lbl[min(comp)][:5])
+            comp_titles.append((cx, cy + 0.62, title))
+        else:
+            # Horizontal pair
+            pair = sorted(comp)
+            pos[pair[0]] = (cx - 0.55, cy)
+            pos[pair[1]] = (cx + 0.55, cy)
+            provs = sorted({
+                str(r["src_PROV"]) for _, r in df_ik.iterrows()
+                if r["src_KHIPU"] in comp and pd.notna(r["src_PROV"]) and str(r["src_PROV"]).strip()
+            } | {
+                str(r["dst_PROV"]) for _, r in df_ik.iterrows()
+                if r["dst_KHIPU"] in comp and pd.notna(r["dst_PROV"]) and str(r["dst_PROV"]).strip()
+            })
+            title = provs[0] if provs else node_lbl[min(comp)][:5]
+            comp_titles.append((cx, cy + 0.52, title))
+
+    fig, ax = plt.subplots(figsize=(14.0, 7.0))
+    real_edges = [(u, v) for u, v, d in G.edges(data=True) if not d["fake"]]
+    fake_edges = [(u, v) for u, v, d in G.edges(data=True) if d["fake"]]
+    real_nodes = [n for n in G.nodes() if node_status[n] == "real"]
+    fake_nodes = [n for n in G.nodes() if node_status[n] == "fake"]
+
+    nx.draw_networkx_edges(G, pos, edgelist=real_edges, ax=ax, edge_color="#0F766E", width=2.2, alpha=0.9)
+    nx.draw_networkx_edges(G, pos, edgelist=fake_edges, ax=ax, edge_color="#DC2626", width=1.6, style="dashed", alpha=0.85)
+    nx.draw_networkx_nodes(G, pos, nodelist=real_nodes, ax=ax, node_color="#1D4ED8", edgecolors="white", linewidths=1.2, node_size=260)
+    nx.draw_networkx_nodes(G, pos, nodelist=fake_nodes, ax=ax, node_color="#FEE2E2", edgecolors="#DC2626", linewidths=1.8, node_size=260)
+
+    for n, (x, y) in pos.items():
+        ax.text(x, y - 0.25, node_lbl[n], ha="center", va="top", fontsize=7.2,
+                color="#991B1B" if node_status[n] == "fake" else "#1E293B", fontweight="bold" if node_status[n] == "fake" else "normal")
+    for tx, ty, t in comp_titles:
+        ax.text(tx, ty, t, ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#334155")
+
+    ax.set_xlim(-1.4, 10.9)
+    ax.set_ylim(-2.45, 4.15)
+    ax.set_title("Forensic Audit of OKR Inter-Khipu Attachments (primary_cord.ATTACHED_TO_ID): 28 Physical vs. 13 DB Artifacts", pad=16, fontsize=12)
+    legend_handles = [
+        mpatches.Patch(color="#1D4ED8", label="Confirmed physically linked khipus (38 khipus, 13 assemblies)"),
+        mpatches.Patch(facecolor="#FEE2E2", edgecolor="#DC2626", label="Spurious khipus from consecutive DB drag-down (5 khipus)"),
+        plt.Line2D([0], [0], color="#0F766E", lw=2.2, label="Confirmed physical attachment (28 edges)"),
+        plt.Line2D([0], [0], color="#DC2626", lw=1.6, ls="--", label="False DB drag-down artifact (13 edges)"),
+    ]
+    ax.legend(handles=legend_handles, loc="lower center", bbox_to_anchor=(0.5, -0.06), ncol=2, frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.8)
+    ax.axis("off")
+    plt.tight_layout()
+    fig.savefig(FIG_DIR / "fig4_interkhipu_network.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    make_fig1()
+    make_fig2()
+    make_fig3()
+    make_fig4()
+    print("Generated 4 figures in", FIG_DIR)

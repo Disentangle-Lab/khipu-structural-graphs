@@ -1,8 +1,9 @@
 [project]
 name = "khipu-structural-graphs"
 version = "0.1.0"
-description = "Structural graph modeling, data audit, and corpus-scale hypothesis testing on the Open Khipu Repository (OKR)."
+description = "Structural graph modeling, schema audit, and corpus-scale hypothesis testing on the Open Khipu Repository (OKR)."
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "matplotlib>=3.8",

@@ -147,7 +147,7 @@ def run_h2(graphs: dict):
     pd.set_option("display.max_columns", 20)
     pd.set_option("display.width", 220)
 
-    print("=== HIPÓTESIS 2: ESTRUCTURA DEL GRAFO Y SEÑAL DE NUDOS ===\n")
+    print("=== HYPOTHESIS 2: GRAPH STRUCTURE & KNOT SIGNALS ===\n")
 
     # --- H2a: Nivel jerárquico vs nudos ---
     h2a_pool = []

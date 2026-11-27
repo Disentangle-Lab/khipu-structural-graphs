@@ -182,13 +182,13 @@ def analyze_khipu_chromatic(g, n_perm: int = 400, rng=None) -> dict | None:
     is_seriated_sig = is_seriated_cl or is_seriated_lag
 
     if is_banded_sig and is_seriated_sig:
-        regime = "Híbrido (bloques seriados)"
+        regime = "Hybrid (banded+seriated)"
     elif is_seriated_sig:
-        regime = "Seriado (A-B-C)"
+        regime = "Seriated (A-B-C)"
     elif is_banded_sig:
-        regime = "Bloques monocromos"
+        regime = "Color-banded"
     else:
-        regime = "Sin patrón fuerte"
+        regime = "Unstructured"
 
     # Ejemplo compacto de los primeros 3 clusters para inspección cualitativa
     sample_str = " | ".join("-".join(colors[a0:a1][:8]) for a0, a1 in idx_spans[:3])
@@ -240,7 +240,7 @@ def main():
     pd.set_option("display.width", 240)
     pd.set_option("display.max_colwidth", 75)
 
-    print("=== CLASIFICADOR DE GRAMÁTICAS CROMÁTICAS SOBRE `next_to` ===")
+    print("=== CHROMATIC GRAMMAR CLASSIFIER ON `next_to` ===")
     print(f"Quipus elegibles (>=10 colgantes L1 con color y >=2 colores): {len(df)} de {len(graphs)}\n")
     vc = df["regimen"].value_counts()
     for reg, cnt in vc.items():
@@ -262,7 +262,7 @@ def main():
     ctr_pct["N"] = ctr_cnt.sum(axis=1)
     print(ctr_pct.loc[major_regs].to_string())
 
-    print("\n--- Perfil topológico mediano por régimen cromático ---")
+    print("\n--- Median Topological Profile by Grammar cromático ---")
     topo_sum = df.groupby("regimen").agg(
         N=("KHIPU_ID", "size"),
         n_cords=("n_cords", "median"),
@@ -277,14 +277,14 @@ def main():
     print(topo_sum.to_string())
 
     print("\n--- Top 10 quipus Seriados (A-B-C) más puros ---")
-    ser_top = df[df["regimen"] == "Seriado (A-B-C)"].sort_values("ser_exc", ascending=False).head(10)
+    ser_top = df[df["regimen"] == "Seriated (A-B-C)"].sort_values("ser_exc", ascending=False).head(10)
     print(ser_top[[
         "KHIPU_ID", "OKR_NUM", "INVESTIGATOR_NUM", "PROVENANCE",
         "intra_exc", "ser_exc", "p_ser_within_cl", "best_lag", "muestra_clusters"
     ]].to_string(index=False))
 
     print("\n--- Top 5 quipus Híbridos (bloques seriados) ---")
-    hyb_top = df[df["regimen"] == "Híbrido (bloques seriados)"].sort_values("ser_exc", ascending=False).head(5)
+    hyb_top = df[df["regimen"] == "Hybrid (banded+seriated)"].sort_values("ser_exc", ascending=False).head(5)
     print(hyb_top[[
         "KHIPU_ID", "OKR_NUM", "INVESTIGATOR_NUM", "PROVENANCE",
         "intra_exc", "ser_exc", "p_ser_within_cl", "best_lag", "muestra_clusters"

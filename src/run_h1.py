@@ -214,7 +214,7 @@ def run_h1(graphs: dict, n_perm_seq: int = 200):
         "has_knots": lambda d: bool(d["has_knots"]),
     }
 
-    print("=== HIPÓTESIS 1: HOMOFILIA ESTRUCTURAL Y FRONTERAS DE CLUSTER ===\n")
+    print("=== HYPOTHESIS 1: STRUCTURAL HOMOPHILY & CLUSTER BOUNDARIES ===\n")
 
     # 1A. Horizontal: next_to (intra-cluster vs inter-cluster, solo cuerdas colgantes del cordón principal)
     # Null model: permute labels among all valid sibling nodes in the same (khipu, parent, plane)
