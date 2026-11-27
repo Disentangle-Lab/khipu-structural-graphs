@@ -1,5 +1,5 @@
-objetivo,features,N,azar,bal_acc_centroid,p_centroid,bal_acc_5NN,p_5NN
-Macro-región (4 clases),Solo topología pura,300,0.25,0.403,0.0033,0.434,0.0033
-Macro-región (4 clases),Topología + codificación,300,0.25,0.437,0.0033,0.413,0.0033
-Sitio arqueológico (5 clases),Solo topología pura,173,0.2,0.364,0.0033,0.366,0.0033
-Sitio arqueológico (5 clases),Topología + codificación,173,0.2,0.407,0.0033,0.472,0.0033
+target,features,N,chance,bal_acc_centroid,p_centroid,bal_acc_5NN,p_5NN
+Macro-region (4 classes),Pure topology only,300,0.25,0.403,0.0033,0.434,0.0033
+Macro-region (4 classes),Topology + coding,300,0.25,0.437,0.0033,0.413,0.0033
+Archaeological site (5 classes),Pure topology only,173,0.2,0.364,0.0033,0.366,0.0033
+Archaeological site (5 classes),Topology + coding,173,0.2,0.407,0.0033,0.472,0.0033

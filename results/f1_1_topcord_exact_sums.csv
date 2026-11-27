@@ -1,0 +1,39 @@
+KHIPU_ID,OKR_NUM,INV,PROVENANCE,top_cord_id,top_val,matched_rule
+1000023,KH0237,UR001,Leymebamba,3004794,400,"prev_cluster_L1, prev_cluster_L1+sub"
+1000037,KH0235,AS215,Nazca,3005715,76,prev_cluster_L1
+1000164,KH0217,AS199,,3016201,50,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000164,KH0217,AS199,,3016222,513,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000164,KH0217,AS199,,3016229,463,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000164,KH0217,AS199,,3016236,196,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000164,KH0217,AS199,,3016243,489,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000164,KH0217,AS199,,3016250,587,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000164,KH0217,AS199,,3016271,127,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000177,KH0072,AS061/MA036,,3016604,28,grand_total_L1
+1000240,KH0277,UR047,"""Pueblo Libre, Lim",3019595,60,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000240,KH0277,UR047,"""Pueblo Libre, Lim",3019618,100,"prev_cluster_L1, prev_cluster_L1+sub, next_cluster_L1, next_cluster_L1+sub, span_since_prev_top"
+1000293,KH0358,UR118,Paracas,3024838,369,next_cluster_L1
+1000293,KH0358,UR118,Paracas,3024845,458,next_cluster_L1
+1000293,KH0358,UR118,Paracas,3024859,395,next_cluster_L1
+1000293,KH0358,UR118,Paracas,3024903,581,next_cluster_L1
+1000293,KH0358,UR118,Paracas,3024917,530,next_cluster_L1
+1000293,KH0358,UR118,Paracas,3024924,392,next_cluster_L1
+1000315,KH0109,UR1096,Pachacamac,3026841,60,"prev_cluster_L1, span_since_prev_top"
+1000315,KH0109,UR1096,Pachacamac,3026848,15,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000315,KH0109,UR1096,Pachacamac,3026855,12,"prev_cluster_L1, span_since_prev_top"
+1000315,KH0109,UR1096,Pachacamac,3026862,17,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000315,KH0109,UR1096,Pachacamac,3026869,45,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000315,KH0109,UR1096,Pachacamac,3026876,26,"prev_cluster_L1, span_since_prev_top"
+1000345,KH0055,AS044,,3031324,40,"prev_cluster_L1, span_since_prev_top"
+1000345,KH0055,AS044,,3031338,34,prev_cluster_L1+sub
+1000345,KH0055,AS044,,3031345,33,"prev_cluster_L1, span_since_prev_top"
+1000345,KH0055,AS044,,3031374,48,prev_cluster_L1+sub
+1000345,KH0055,AS044,,3031381,49,"prev_cluster_L1, span_since_prev_top"
+1000345,KH0055,AS044,,3031388,40,"prev_cluster_L1, span_since_prev_top"
+1000345,KH0055,AS044,,3031395,32,"prev_cluster_L1, span_since_prev_top"
+1000345,KH0055,AS044,,3031402,76,"prev_cluster_L1, span_since_prev_top"
+1000369,KH0079,AS066,,3033503,32,"prev_cluster_L1, prev_cluster_L1+sub"
+1000369,KH0079,AS066,,3033512,237,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000369,KH0079,AS066,,3033530,40,"prev_cluster_L1, prev_cluster_L1+sub"
+1000369,KH0079,AS066,,3033539,200,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000369,KH0079,AS066,,3033548,50,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"
+1000369,KH0079,AS066,,3033557,32,"prev_cluster_L1, prev_cluster_L1+sub, span_since_prev_top"

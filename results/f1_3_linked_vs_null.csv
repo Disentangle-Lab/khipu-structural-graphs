@@ -1,0 +1,8 @@
+metric,scope,n_pairs,linked_obs,null_same_site,diff,p_perm
+Color palette Jaccard,All 28 confirmed links,28,0.3939,0.2012,0.1927,0.0005
+Topological distance (lower=closer),All 28 confirmed links,28,1.838,2.6589,-0.8209,0.0005
+Same chromatic grammar,All 28 confirmed links,14,0.5,0.2679,0.2321,0.02599
+Log cord-count diff (lower=closer),All 28 confirmed links,28,0.6469,1.2937,-0.6469,0.0005
+Color palette Jaccard,Strict same-site pool,18,0.4883,0.2531,0.2352,0.0005
+Topological distance (lower=closer),Strict same-site pool,18,1.6788,2.6445,-0.9657,0.0005
+Same chromatic grammar,Strict same-site pool,8,0.375,0.2253,0.1497,0.14293

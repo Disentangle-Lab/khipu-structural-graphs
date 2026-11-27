@@ -1,0 +1,4 @@
+plane,n_nonzero,median_val,p75_val,p90_val,mean_val,max_val
+Top cords (level <= 0),172,50.0,169.2,486.4,134.2,922
+Level-1 pendants (level = 1),25802,14.0,60.0,308.0,305.9,320535
+Subsidiaries (level >= 2),11013,4.0,17.0,57.8,58.8,26450

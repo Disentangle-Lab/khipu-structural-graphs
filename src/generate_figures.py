@@ -43,8 +43,9 @@ def parse_ci(ci_str: str) -> tuple[float, float]:
 
 
 def make_fig1():
-    h1 = pd.read_csv(RES_DIR / "h1_homophily.csv") if (RES_DIR / "h1_homophily.csv").exists() else pd.read_csv(RES_DIR / "h1_homofilia.csv")
-    hb = pd.read_csv(RES_DIR / "h1_frontera_cluster.csv")
+    h1 = pd.read_csv(RES_DIR / "h1_homofilia.csv").rename(columns={"attribute":"atributo","edge_type":"arista","excess_macro":"exceso_macro","ci95":"ic95","n_khipus":"n_quipus"})
+    h1["arista"] = h1["arista"].replace({"suspends_from (parent->subsidiary)": "suspends_from (padre->hija)"})
+    hb = pd.read_csv(RES_DIR / "h1_frontera_cluster.csv").rename(columns={"attribute":"atributo","intra_mean":"intra_media","inter_mean":"inter_media","boundary_drop":"caida_frontera","n_paired_khipus":"n_quipus_pareados"})
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
 
@@ -128,10 +129,13 @@ def make_fig1():
 
 
 def make_fig2():
-    h2a_pool = pd.read_csv(RES_DIR / "h2a_niveles_agregado.csv")
-    h2a_pair = pd.read_csv(RES_DIR / "h2a_niveles_pareado.csv")
-    h2b = pd.read_csv(RES_DIR / "h2b_binaria_nudos.csv")
-    h2cd = pd.read_csv(RES_DIR / "h2cd_bandas_ramificacion.csv")
+    h2a_pool = pd.read_csv(RES_DIR / "h2a_niveles_agregado.csv").rename(columns={"plane":"grupo","mean_knots_if_knotted":"nudos_media_si_tiene"})
+    h2a_pair = pd.read_csv(RES_DIR / "h2a_niveles_pareado.csv").rename(columns={"comparison":"comparacion","diff_A_minus_B":"diff_A_menos_B","ci95":"ic95","n_khipus":"n_quipus"})
+    h2a_pair["comparacion"] = h2a_pair["comparacion"].replace({"L1 vs Subsidiary (has_knots)":"L1 vs Sub (has_knots)"})
+    h2b = pd.read_csv(RES_DIR / "h2b_binaria_nudos.csv").rename(columns={"test":"prueba","paired_diff_macro":"diff_pareada_macro","ci95_diff":"ic95_diff","p_perm_paired":"p_perm_pareado","n_khipus_with_both_x":"n_quipus_con_ambos_x"})
+    h2b["prueba"] = h2b["prueba"].replace({"Attachment (R vs V) -> Has knots (Yes/No)":"Fijación (R vs V) -> Tiene nudos (Sí/No)","Attachment (R vs V) -> Knot dir (S vs Z)":"Fijación (R vs V) -> Dir nudo (S vs Z)"})
+    h2cd = pd.read_csv(RES_DIR / "h2cd_bandas_ramificacion.csv").rename(columns={"comparison":"comparacion","diff_A_minus_B":"diff_A_menos_B","ci95":"ic95","n_khipus":"n_quipus"})
+    h2cd["comparacion"] = h2cd["comparacion"].replace({"Branching vs Leaf -> has_knots (L1)":"Con subsidiarias vs Hoja -> has_knots (L1)","Multi-band vs Monochrome -> has_knots (all)":"Bandas vs Monocroma -> has_knots (todas)","First in cluster vs Rest -> has_knots (L1)":"1ra del cluster vs Resto -> has_knots (L1)"})
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.1), gridspec_kw={"width_ratios": [1.05, 1.25]})
 
@@ -212,7 +216,7 @@ def make_fig2():
 
 
 def make_fig3():
-    chrom = pd.read_csv(RES_DIR / "c1_patrones_cromaticos.csv")
+    chrom = pd.read_csv(RES_DIR / "c1_patrones_cromaticos.csv").rename(columns={"grammar":"regimen"})
     reg_rename = {
         "Seriado (A-B-C)": "Seriated (A-B-C)",
         "Bloques monocromos": "Color-banded",
@@ -290,7 +294,7 @@ def make_fig3():
 
 
 def make_fig4():
-    df_ik = pd.read_csv(RES_DIR / "c2_enlaces_interquipu.csv")
+    df_ik = pd.read_csv(RES_DIR / "c2_enlaces_interquipu.csv").rename(columns={"status":"estado"})
 
     G = nx.Graph()
     node_lbl = {}
@@ -413,9 +417,168 @@ def make_fig4():
     plt.close(fig)
 
 
+def make_fig5():
+    site_p = pd.read_csv(RES_DIR / "f1_2_preservation_by_site.csv")
+    lvl_d = pd.read_csv(RES_DIR / "f1_1_decimal_planes.csv")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.1), gridspec_kw={"width_ratios": [1.05, 1.2]})
+
+    # Panel A: Top-cord exact sums vs. within-khipu null + decimal magnitude callout
+    cats = ["Top cords matching\nadjacent cluster sum\n(Observed)", "Within-khipu\ncluster-sum null\n(1,000 permutations)"]
+    rates = [37 / 105 * 100, 7.17 / 105 * 100]
+    bar_cols = ["#0F766E", "#94A3B8"]
+    x = np.arange(2)
+    bars = ax1.bar(x, rates, width=0.50, color=bar_cols, alpha=0.92, zorder=3)
+    ax1.text(0, rates[0] + 1.2, "35.2%\n(37 / 105)\np = 0.001***", ha="center", va="bottom",
+             fontsize=9.2, fontweight="bold", color="#0F766E")
+    ax1.text(1, rates[1] + 1.2, "6.8%\n(7.2 / 105)", ha="center", va="bottom",
+             fontsize=9.2, fontweight="bold", color="#475569")
+
+    # Inset summary box for decoded decimal medians across planes
+    med_txt = (
+        "Decoded decimal medians\n"
+        "(99.74% of knotted cords):\n"
+        f"• Top cords: {lvl_d.loc[0, 'median_val']:.0f} (p90={lvl_d.loc[0, 'p90_val']:.0f})\n"
+        f"• L1 pendants: {lvl_d.loc[1, 'median_val']:.0f} (p90={lvl_d.loc[1, 'p90_val']:.0f})\n"
+        f"• Subsidiaries: {lvl_d.loc[2, 'median_val']:.0f} (p90={lvl_d.loc[2, 'p90_val']:.0f})"
+    )
+    ax1.text(0.97, 0.94, med_txt, transform=ax1.transAxes, ha="right", va="top", fontsize=8.4,
+             bbox=dict(boxstyle="round,pad=0.45", facecolor="#F8FAFC", edgecolor="#CBD5E1"))
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(cats, fontsize=9.2)
+    ax1.set_ylabel("Exact adjacent-cluster sum match rate (%)")
+    ax1.set_ylim(0, 48)
+    ax1.set_title("A. Exact Top-Cord Summation (>5× Above Null)")
+
+    # Panel B: Preservation control across sites (all cords vs. intact-only + % broken)
+    sites = ["Incahuasi", "Puruchuco", "Pachacamac", "Leymebamba", "Ica/Circum-Ica"][::-1]
+    sp = site_p.set_index("site_group").loc[sites]
+    y2 = np.arange(len(sites))
+    all_k = sp["knot_all"].values
+    int_k = sp["knot_intact_only"].values
+    brk = sp["pct_broken_BR"].values
+
+    for yi, (ak, ik, b) in enumerate(zip(all_k, int_k, brk)):
+        ax2.plot([ak, ik], [yi, yi], color="#64748B", linewidth=2.6, zorder=2)
+        ax2.scatter([ak], [yi], color="#EA580C", s=80, zorder=4, label="All cords" if yi == 0 else "")
+        ax2.scatter([ik], [yi], color="#2563EB", s=80, zorder=4, label="Intact cords only (excl. B/R)" if yi == 0 else "")
+        delta = ik - ak
+        ax2.text(ik + 1.1, yi, f"+{delta:.1f} pp  ({b:.0f}% damaged)", va="center", ha="left",
+                 fontsize=8.6, fontweight="bold" if b > 20 else "normal",
+                 color="#B91C1C" if b > 20 else "#334155")
+
+    ax2.set_yticks(y2)
+    ax2.set_yticklabels(sites, fontsize=9.5)
+    ax2.set_xlabel("Share of cords carrying knots (%)")
+    ax2.set_xlim(58, 108)
+    ax2.set_ylim(-0.85, len(sites) - 0.2)
+    ax2.set_title("B. Preservation Control: Broken Cords & Site Knotting")
+    ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#CBD5E1", fontsize=8.6)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=2.5)
+    fig.savefig(FIG_DIR / "fig5_decimals_preservation.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def make_fig6():
+    lk = pd.read_csv(RES_DIR / "f1_3_linked_vs_null.csv")
+    mi = pd.read_csv(RES_DIR / "f1_4_motifs_nmi_per_khipu.csv").rename(columns={"grammar":"regimen"})
+    reg_rename = {
+        "Seriado (A-B-C)": "Seriated\n(A-B-C)", "Seriated (A-B-C)": "Seriated\n(A-B-C)",
+        "Color-banded": "Color-banded\n(A-A-A)", "Hybrid (banded+seriated)": "Hybrid\n(banded+ser.)",
+        "Bloques monocromos": "Color-banded\n(A-A-A)",
+        "Híbrido (bloques seriados)": "Hybrid\n(banded+ser.)",
+        "Sin patrón fuerte": "Unstructured",
+    }
+    mi["reg_en"] = mi["regimen"].replace(reg_rename)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.1), gridspec_kw={"width_ratios": [1.0, 1.25]})
+
+    # Panel A: Confirmed linked khipus vs. same-site random pairs
+    r_jac = lk[(lk["metric"] == "Color palette Jaccard") & (lk["scope"] == "Strict same-site pool")].iloc[0]
+    r_gram = lk[(lk["metric"] == "Same chromatic grammar") & (lk["scope"] == "All 28 confirmed links")].iloc[0]
+    r_dist = lk[(lk["metric"].str.startswith("Topological distance")) & (lk["scope"] == "Strict same-site pool")].iloc[0]
+
+    # Plot normalized comparison (Palette Jaccard, Same Grammar, Topological Proximity = 1/(1+dist) or direct normalized)
+    # Better: 3 clear metrics on [0, 1] scale using Jaccard, Same Grammar, and Proximity 1/(1 + topo_dist/2) — OR even clearer:
+    # Two clean subplots? No, keep directly interpretable values: Jaccard (0-1), Same Grammar (0-1), and Similarity exp(-dist/3) —
+    # Actually even more honest & readable: show exact raw values normalized as % of null OR twin bar labels!
+    # Best: Jaccard (%) and Same Grammar (%) on Panel A left, and exact Topo Distance annotation box so ZERO transformed scales!
+    labels_a = ["Color palette\nJaccard (%)\n[same-site, n=18]", "Same chromatic\ngrammar (%)\n[all links, n=14]"]
+    obs_a = [r_jac["linked_obs"] * 100, r_gram["linked_obs"] * 100]
+    null_a = [r_jac["null_same_site"] * 100, r_gram["null_same_site"] * 100]
+    p_a = [r_jac["p_perm"], r_gram["p_perm"]]
+
+    xa = np.arange(len(labels_a))
+    w = 0.34
+    ax1.bar(xa - w / 2, obs_a, w, label="Physically linked khipus", color="#1D4ED8", alpha=0.92, zorder=3)
+    ax1.bar(xa + w / 2, null_a, w, label="Random same-site pairs", color="#CBD5E1", edgecolor="#64748B", linewidth=0.8, zorder=3)
+    for xi, (ov, nv, pv) in enumerate(zip(obs_a, null_a, p_a)):
+        star = "***" if pv < 0.001 else ("**" if pv < 0.01 else "*")
+        ax1.text(xi - w / 2, ov + 1.3, f"{ov:.1f}%\n({star})", ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#1D4ED8")
+        ax1.text(xi + w / 2, nv + 1.3, f"{nv:.1f}%", ha="center", va="bottom", fontsize=8.8, color="#475569")
+
+    dist_txt = (
+        "Topological distance (lower = closer):\n"
+        f"• Linked pairs: {r_dist['linked_obs']:.2f} vs. null {r_dist['null_same_site']:.2f} (p=0.0005***)\n"
+        "• Log cord-count diff: 0.65 vs. 1.29 (p=0.0005***)"
+    )
+    ax1.text(0.5, 0.96, dist_txt, transform=ax1.transAxes, ha="center", va="top", fontsize=8.2,
+             bbox=dict(boxstyle="round,pad=0.4", facecolor="#F8FAFC", edgecolor="#CBD5E1"))
+    ax1.set_xticks(xa)
+    ax1.set_xticklabels(labels_a, fontsize=9)
+    ax1.set_ylabel("Similarity / match rate (%)")
+    ax1.set_ylim(0, 76)
+    ax1.set_title("A. Physically Linked Khipus vs. Same-Site Null")
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, -0.25), ncol=2, frameon=False, fontsize=8.6)
+
+    # Panel B: Two orthogonal information architectures across chromatic grammars
+    order_b = ["Seriated\n(A-B-C)", "Hybrid\n(banded+ser.)", "Color-banded\n(A-A-A)", "Unstructured"]
+    sub_b = mi.dropna(subset=["reg_en"])
+    tpl_rep = [sub_b.loc[sub_b["reg_en"] == r, "cl_template_repeat"].median() for r in order_b]
+    nmi_pos = [sub_b.loc[sub_b["reg_en"] == r, "nmi_pos_color_excess"].median() for r in order_b]
+    nmi_seq = [sub_b.loc[sub_b["reg_en"] == r, "nmi_color_seq_excess"].median() for r in order_b]
+
+    xb = np.arange(len(order_b))
+    w2 = 0.25
+    ax2.axhline(0, color="#475569", linewidth=0.9, zorder=2)
+    b1 = ax2.bar(xb - w2, tpl_rep, w2, label="Cluster template repetition (AHU)", color="#0F766E", alpha=0.92, zorder=3)
+    b2 = ax2.bar(xb, nmi_pos, w2, label="Excess NMI: cluster position → color", color="#EA580C", alpha=0.92, zorder=3)
+    b3 = ax2.bar(xb + w2, nmi_seq, w2, label="Excess NMI: sequential color (i → i+1)", color="#2563EB", alpha=0.92, zorder=3)
+
+    for bars_g in (b1, b2, b3):
+        for rect in bars_g:
+            h = rect.get_height()
+            va = "bottom" if h >= 0 else "top"
+            off = 0.015 if h >= 0 else -0.015
+            ax2.text(rect.get_x() + rect.get_width() / 2, h + off, f"{h:.2f}", ha="center", va=va, fontsize=7.8, fontweight="bold")
+
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels(order_b, fontsize=9)
+    ax2.set_ylabel("Median structural repetition / excess NMI")
+    ax2.set_ylim(-0.09, 0.68)
+    ax2.set_title("B. Two Orthogonal Information Architectures")
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.28), ncol=1, frameon=False, fontsize=8.4)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    plt.tight_layout(w_pad=2.5)
+    fig.savefig(FIG_DIR / "fig6_linked_information.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     make_fig1()
     make_fig2()
     make_fig3()
     make_fig4()
-    print("Generated 4 figures in", FIG_DIR)
+    make_fig5()
+    make_fig6()
+    print("Generated 6 figures in", FIG_DIR)

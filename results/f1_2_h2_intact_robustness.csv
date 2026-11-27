@@ -1,0 +1,8 @@
+test_intact_only,n_khipus,mean_A,mean_B,diff_A_minus_B,ci95,pct_A_gt_B,p_perm
+L1 vs. Subsidiary -> has_knots,377,0.8144,0.8661,-0.0517,"[-0.0797, -0.0242]",27.9,0.0002
+L1 vs. Subsidiary -> n_knots | knotted,361,3.4148,2.1647,1.2502,"[+1.0262, +1.4792]",78.4,0.0002
+Top vs. L1 -> n_knots | knotted,19,3.8749,2.1014,1.7735,"[+1.0311, +2.6047]",78.9,0.0004
+Branching L1 vs. Leaf -> has_knots,360,0.8857,0.7682,0.1175,"[+0.0890, +0.1444]",61.9,0.0002
+Branching L1 vs. Leaf -> n_knots | knotted,342,3.6674,3.3043,0.3632,"[+0.1382, +0.5865]",56.7,0.0024
+Banded vs. Monochrome -> has_knots,158,0.7917,0.779,0.0128,"[-0.0317, +0.0556]",53.2,0.58368
+First in cluster vs. Rest -> has_knots (L1),561,0.7767,0.8135,-0.0368,"[-0.0575, -0.0158]",34.2,0.0006

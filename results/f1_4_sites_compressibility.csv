@@ -1,0 +1,5 @@
+metric,N,Puruchuco,Pachacamac,Ica/Circum-Ica,Incahuasi,Leymebamba,H,eps2,p_perm
+cl_template_repeat,150,0.5,0.333,0.458,0.171,0.286,7.53,0.0243,0.10638
+nmi_color_seq_excess,134,0.195,0.252,0.371,0.111,0.052,18.06,0.109,0.001
+nmi_pos_color_excess,141,0.143,0.062,0.048,0.024,0.025,4.62,0.0046,0.33253
+nmi_color_knot_excess,109,0.057,0.128,0.065,0.019,0.017,8.5,0.0433,0.06559

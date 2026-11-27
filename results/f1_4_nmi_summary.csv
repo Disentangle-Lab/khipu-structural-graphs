@@ -1,0 +1,4 @@
+channel,n_khipus,excess_NMI,ci95,pct_pos,p_perm
+Sequential color transition: I(color_i ; color_{i+1}),456,0.2607,"[+0.2395, +0.2831]",89.3,0.0002
+Cluster position -> Color:   I(cluster_pos ; color),460,0.0985,"[+0.0805, +0.1169]",60.9,0.0002
+Color -> Knotting status:    I(color ; has_knots),393,0.0629,"[+0.0510, +0.0754]",73.5,0.0002

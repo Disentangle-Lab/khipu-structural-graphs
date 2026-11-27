@@ -1,5 +1,5 @@
-prueba,n_cuerdas,P(y1|x1),P(y1|x0),OR_global,Cramer_V,n_quipus_con_ambos_x,n_quipus_informativos,mh_or,p_perm_mh,diff_pareada_macro,ic95_diff,p_perm_pareado
-Fijación (R vs V) -> Dir nudo (S vs Z),18655,0.3268,0.3063,1.099,0.022,132,69,0.776,0.01249,0.0079,"[-0.0291, +0.0429]",0.68006
-Torsión (S vs Z) -> Dir nudo (S vs Z),31059,0.3465,0.3581,0.951,0.0069,21,11,1.024,1.0,0.0191,"[-0.0254, +0.0604]",0.43031
-Fijación (R vs V) -> Tiene nudos (Sí/No),28032,0.7122,0.671,1.214,0.0447,146,125,1.292,0.0005,0.0251,"[-0.0204, +0.0709]",0.27934
-Torsión (S vs Z) -> Tiene nudos (Sí/No),44971,0.7081,0.8186,0.538,0.0648,32,31,0.842,0.31834,0.0471,"[-0.1152, +0.2089]",0.58548
+test,n_cords,P(y1|x1),P(y1|x0),OR_pooled,Cramer_V,n_khipus_with_both_x,n_informative_khipus,mh_or,p_perm_mh,paired_diff_macro,ci95_diff,p_perm_paired
+Attachment (R vs V) -> Knot dir (S vs Z),18655,0.3268,0.3063,1.099,0.022,132,69,0.776,0.01249,0.0079,"[-0.0291, +0.0429]",0.68006
+Twist (S vs Z) -> Knot dir (S vs Z),31059,0.3465,0.3581,0.951,0.0069,21,11,1.024,1.0,0.0191,"[-0.0254, +0.0604]",0.43031
+Attachment (R vs V) -> Has knots (Yes/No),28032,0.7122,0.671,1.214,0.0447,146,125,1.292,0.0005,0.0251,"[-0.0204, +0.0709]",0.27934
+Twist (S vs Z) -> Has knots (Yes/No),44971,0.7081,0.8186,0.538,0.0648,32,31,0.842,0.31834,0.0471,"[-0.1152, +0.2089]",0.58548
