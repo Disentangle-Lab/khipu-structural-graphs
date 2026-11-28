@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "If you use this repository, code, or findings, please cite it as below."
 title: "Structural Graphs of Andean Khipus: Relational Audit, Chromatic Grammars, Decimal Summation, and Preservation Controls on the Open Khipu Repository"
 type: software
-version: "0.2.0"
+version: "1.0.0"
+doi: 10.5281/zenodo.24619732
 date-released: "2026-11-27"
 license: MIT
 repository-code: "https://github.com/Disentangle-Lab/khipu-structural-graphs"

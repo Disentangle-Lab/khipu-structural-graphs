@@ -1,5 +1,6 @@
 # Structural Graphs of Andean Khipus (Open Khipu Repository)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24619732.svg)](https://doi.org/10.5281/zenodo.24619732)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Disentangle-Lab/khipu-structural-graphs/actions/workflows/ci.yml/badge.svg)](https://github.com/Disentangle-Lab/khipu-structural-graphs/actions/workflows/ci.yml)
 [![Interactive Explorer](https://img.shields.io/badge/Explorer-Live%20GitHub%20Pages-0F766E.svg)](https://disentangle-lab.github.io/khipu-structural-graphs/)
