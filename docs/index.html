@@ -122,6 +122,26 @@
     .kpi { text-align: right; }
     .kpi .v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .kpi .l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .kpi-tip { border-bottom: 1px dotted var(--accent); cursor: help; }
+    .ext-link {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; text-decoration: none;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid #99F6E4;
+      padding: 1px 7px; border-radius: 999px;
+    }
+    .ext-link:hover { background: var(--accent); color: white; border-color: var(--accent); }
+    .arith-box {
+      margin-top: 8px; padding: 7px 9px; border-radius: 7px;
+      background: var(--gold-bg); border: 1px solid #F59E0B; color: #78350F;
+      font-size: 11.5px; line-height: 1.4;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; z-index: 99;
+      background: #1C1917; color: #FFFFFF; padding: 8px 14px; border-radius: 8px;
+      font-size: 12px; font-weight: 500; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
 
     .toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -162,13 +182,13 @@
 
     .legend-bar {
       position: absolute; bottom: 12px; left: 12px;
-      background: rgba(255, 255, 255, 0.93); border: 1px solid var(--border);
-      border-radius: 8px; padding: 6px 11px; font-size: 11px; color: var(--muted);
-      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
-      box-shadow: 0 3px 12px rgba(28, 25, 23, 0.06);
+      background: #FFFFFF; border: 1.5px solid #B8B0A0;
+      border-radius: 9px; padding: 8px 14px; font-size: 12px; font-weight: 600; color: #1C1917;
+      display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(28, 25, 23, 0.14);
     }
-    .leg-item { display: flex; align-items: center; gap: 5px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .leg-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.25); }
 
     .linked-banner {
       display: none; padding: 6px 16px; background: #ECFDF5; border-bottom: 1px solid #A7F3D0;
@@ -259,7 +279,10 @@
         <div class="btn-group">
           <button class="btn" id="btnZoomIn" title="Zoom in">+</button>
           <button class="btn" id="btnZoomOut" title="Zoom out">−</button>
-          <button class="btn" id="btnFit" title="Fit to view">Fit</button>
+          <button class="btn active" id="btnFit" title="Fit khipu to viewport">Fit</button>
+          <button class="btn" id="btnExportCsv" title="Export visible khipu cords as CSV">⬇ CSV</button>
+          <button class="btn" id="btnExportSvg" title="Export visible khipu graph as vector SVG">⬇ SVG</button>
+          <button class="btn" id="btnCiteView" title="Copy citation & permalink for current khipu and filters">📋 Cite</button>
         </div>
       </div>
 
@@ -268,7 +291,7 @@
         <div class="inspector" id="inspector">
           <h3><span>Cord Inspector</span><span id="insHint">Hover or click a cord</span></h3>
           <div id="insBody" style="color:var(--muted);line-height:1.45">
-            Move your cursor over any pendant, top cord, or subsidiary to inspect its Ascher textile color, decoded decimal value, knot types (S/L/E), and preservation state. Drag to pan, scroll to zoom.
+            Move your cursor over any pendant, top cord, or subsidiary to inspect its Ascher color code &amp; textile RGB, decoded decimal value, top-cord sum arithmetic, knot types (S/L/E), and preservation state. Drag to pan, scroll to zoom.
           </div>
         </div>
         <div class="legend-bar" id="legendBar"></div>
@@ -276,6 +299,7 @@
     </main>
   </div>
 </div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const FEATURED = [
@@ -319,6 +343,32 @@ function grammarClass(g) {
   return "";
 }
 
+let isFitted = true;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function syncUrl() {
+  if (!currentMeta) return;
+  const u = new URL(window.location.href);
+  u.searchParams.set("khipu", currentMeta.okr || String(currentMeta.id));
+  u.searchParams.set("mode", viewMode);
+  u.searchParams.set("color", colorMode);
+  u.searchParams.set("sums", showSums ? "1" : "0");
+  const setOrDel = (k, v) => v ? u.searchParams.set(k, v) : u.searchParams.delete(k);
+  setOrDel("site", document.getElementById("siteFilter").value);
+  setOrDel("grammar", document.getElementById("grammarFilter").value);
+  setOrDel("top", document.getElementById("onlyTopSums").checked ? "1" : "");
+  setOrDel("linked", document.getElementById("onlyLinked").checked ? "1" : "");
+  setOrDel("q", document.getElementById("searchInput").value.trim());
+  window.history.replaceState(null, "", u.toString());
+}
+
 async function init() {
   const res = await fetch("data/index.json");
   const json = await res.json();
@@ -345,10 +395,40 @@ async function init() {
     chipsEl.appendChild(b);
   });
 
+  // Restore permalink parameters if present
+  const p = new URLSearchParams(window.location.search);
+  if (p.get("site")) siteSel.value = p.get("site");
+  if (p.get("grammar")) gramSel.value = p.get("grammar");
+  if (p.get("top") === "1") document.getElementById("onlyTopSums").checked = true;
+  if (p.get("linked") === "1") document.getElementById("onlyLinked").checked = true;
+  if (p.get("q")) document.getElementById("searchInput").value = p.get("q");
+  if (p.get("mode") === "tree") {
+    viewMode = "tree";
+    document.getElementById("btnModeTree").classList.add("active");
+    document.getElementById("btnModeAnat").classList.remove("active");
+  }
+  if (p.get("color") && ["textile", "value", "preservation", "attachment"].includes(p.get("color"))) {
+    colorMode = p.get("color");
+    document.getElementById("colorMode").value = colorMode;
+  }
+  if (p.get("sums") === "0") {
+    showSums = false;
+    document.getElementById("showSums").checked = false;
+  }
+
+  let initialId = 1000164; // Default: KH0217 (7 exact top-cord sums)
+  const reqK = p.get("khipu");
+  if (reqK) {
+    const byNum = INDEX_MAP.get(Number(reqK));
+    const byCode = INDEX.find(k => (k.okr && k.okr.toUpperCase() === reqK.toUpperCase()) || (k.inv && k.inv.toUpperCase() === reqK.toUpperCase()));
+    if (byNum) initialId = byNum.id;
+    else if (byCode) initialId = byCode.id;
+  }
+
   bindEvents();
   renderList();
   resizeCanvas();
-  await selectKhipu(1000164); // Start on KH0217 (7 exact top-cord sums!)
+  await selectKhipu(initialId);
 }
 
 function getFiltered() {
@@ -425,25 +505,35 @@ async function selectKhipu(kid) {
   updateHeaderAndBanner();
   updateLegend();
   buildLayoutAndFit();
+  syncUrl();
 }
 
 function updateHeaderAndBanner() {
   const m = currentMeta;
   const gc = grammarClass(m.grammar);
+  const kfgLink = m.okr && /^KH\d+/i.test(m.okr)
+    ? `<a class="ext-link" href="https://www.khipufieldguide.com/catalog/${m.okr.toUpperCase()}.html" target="_blank" rel="noopener" title="Open ${m.okr} in Khipu Field Guide">KFG ↗</a>`
+    : "";
+  const okrLink = `<a class="ext-link" href="https://doi.org/10.5281/zenodo.18025748" target="_blank" rel="noopener" title="Open Khipu Repository v2.1.0 dataset (KHIPU_ID ${m.id}, ${m.okr || m.inv || m.id})">OKR v2.1.0 ↗</a>`;
+
   document.getElementById("specTitle").innerHTML = `
     ${m.okr || m.id} ${m.inv ? `<span style="color:var(--muted);font-weight:500">(${m.inv})</span>` : ""}
     <span class="pill ${gc}" style="font-size:11px;padding:2px 8px">${m.grammar}</span>
+    ${okrLink} ${kfgLink}
   `;
   document.getElementById("specSub").textContent =
     `KHIPU_ID ${m.id} · ${m.prov || "Unknown provenance"}${m.region ? " (" + m.region + ")" : ""}${m.mus ? " · Museum: " + m.mus : ""}`;
 
+  const nSubsEst = Math.round(m.sub_frac * m.n_cords);
+  const nKnotEst = Math.round((m.knot_frac / 100) * m.n_cords);
+  const nDmgEst = Math.round((m.pct_dmg / 100) * m.n_cords);
   document.getElementById("specKpis").innerHTML = `
-    <div class="kpi"><div class="v">${m.n_cords.toLocaleString()}</div><div class="l">Cords</div></div>
-    <div class="kpi"><div class="v">${m.max_depth}</div><div class="l">Max Depth</div></div>
-    <div class="kpi"><div class="v">${(m.sub_frac * 100).toFixed(1)}%</div><div class="l">Subsidiaries</div></div>
-    <div class="kpi"><div class="v">${m.knot_frac}%</div><div class="l">Knotted</div></div>
-    <div class="kpi"><div class="v">${m.pct_dmg}%</div><div class="l">Damaged</div></div>
-    <div class="kpi"><div class="v">${m.total_val.toLocaleString()}</div><div class="l">Total Value</div></div>
+    <div class="kpi" title="Total cords in this khipu (top cords + Level-1 pendants + Level ≥ 2 subsidiaries; excludes primary cord)."><div class="v">${m.n_cords.toLocaleString()}</div><div class="l"><span class="kpi-tip">Cords</span></div></div>
+    <div class="kpi" title="Maximum hierarchical cord attachment depth (1 = Level-1 pendants only; ≥ 2 = includes subsidiary cords)."><div class="v">${m.max_depth}</div><div class="l"><span class="kpi-tip">Max Depth</span></div></div>
+    <div class="kpi" title="Subsidiary cords (Level ≥ 2) divided by total cords: ~${nSubsEst} / ${m.n_cords} (${(m.sub_frac * 100).toFixed(1)}%)."><div class="v">${(m.sub_frac * 100).toFixed(1)}%</div><div class="l"><span class="kpi-tip">Subsidiaries</span></div></div>
+    <div class="kpi" title="Cords bearing ≥ 1 knot (S, L, or E) divided by total cords: ~${nKnotEst} / ${m.n_cords} (${m.knot_frac}%)."><div class="v">${m.knot_frac}%</div><div class="l"><span class="kpi-tip">Knotted</span></div></div>
+    <div class="kpi" title="Cords with TERMINATION = B (broken) or R (ravelled) divided by total cords: ~${nDmgEst} / ${m.n_cords} (${m.pct_dmg}%)."><div class="v">${m.pct_dmg}%</div><div class="l"><span class="kpi-tip">Damaged</span></div></div>
+    <div class="kpi" title="Sum of base-10 decoded decimal values across all cords in this khipu (OKR v2.1.0)."><div class="v">${m.total_val.toLocaleString()}</div><div class="l"><span class="kpi-tip">Total Value</span></div></div>
   `;
 
   const banner = document.getElementById("linkedBanner");
@@ -548,6 +638,15 @@ function buildLayout() {
   if (viewMode === "anatomical") {
     const baseGap = cords.length > 500 ? 11 : (cords.length > 200 ? 15 : 21);
     const clusterGap = baseGap * 1.45;
+    // Dynamically scale pendant vertical length to fill available viewport height
+    const nRootEst = Math.max(1, roots.length);
+    const estW = Math.max(300, nRootEst * baseGap * 1.15);
+    const cw = Math.max(400, canvas.clientWidth || 900);
+    const ch = Math.max(320, canvas.clientHeight || 540);
+    const aspectTargetH = estW * ((ch - 90) / Math.max(300, cw - 80));
+    const pendLen = Math.max(210, Math.min(540, Math.round(aspectTargetH * 0.62)));
+    const topLen = Math.round(pendLen * 0.52);
+
     let x = 40;
     let prevCc = null;
     let curCluster = null;
@@ -561,8 +660,8 @@ function buildLayout() {
 
     const drawSubtree = (cord, x0, y0, dirY, depth) => {
       const len = depth === 1
-        ? (dirY < 0 ? 105 : 190)
-        : Math.max(48, 105 - depth * 18);
+        ? (dirY < 0 ? topLen : pendLen)
+        : Math.max(54, Math.round(pendLen * 0.48) - depth * 16);
       const kids = childrenMap.get(cord[0]) || [];
       const x1 = x0 + (depth > 1 ? (depth % 2 === 0 ? 10 : -10) : 0);
       const y1 = y0 + dirY * len;
@@ -591,11 +690,12 @@ function buildLayout() {
       if (!isTop) {
         if (!curCluster || curCluster.cc !== cc) {
           flushCluster();
-          curCluster = { cc, x1: x, x2: x, sum: 0, count: 0 };
+          curCluster = { cc, x1: x, x2: x, sum: 0, count: 0, pendants: [] };
         }
         curCluster.x2 = x;
         curCluster.sum += c[11];
         curCluster.count += 1;
+        curCluster.pendants.push(c);
       } else {
         flushCluster();
       }
@@ -613,8 +713,8 @@ function buildLayout() {
     }
 
     layout = {
-      bounds: { minX: minX - 40, maxX: Math.max(maxX + 50, 300), minY: minY - 45, maxY: maxY + 60 },
-      pcY: 0, pcX1: 20, pcX2: Math.max(maxX + 20, 120),
+      bounds: { minX: minX - 40, maxX: Math.max(maxX + 50, 300), minY: minY - 45, maxY: maxY + 75 },
+      pcY: 0, pcX1: 20, pcX2: Math.max(maxX + 20, 120), pendLen,
       clusters, segments, nextEdges,
     };
   } else {
@@ -679,11 +779,20 @@ function fitToView() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   const bw = Math.max(b.maxX - b.minX, 100);
   const bh = Math.max(b.maxY - b.minY, 100);
-  const scale = Math.min((w - 60) / bw, (h - 70) / bh, 1.8);
+  const scale = Math.min((w - 50) / bw, (h - 75) / bh, 2.2);
   cam.scale = Math.max(scale, 0.08);
   cam.x = (w - bw * cam.scale) / 2 - b.minX * cam.scale;
   cam.y = (h - bh * cam.scale) / 2 - b.minY * cam.scale;
+  isFitted = true;
+  const bf = document.getElementById("btnFit");
+  if (bf) bf.classList.add("active");
   draw();
+}
+
+function clearFitFlag() {
+  isFitted = false;
+  const bf = document.getElementById("btnFit");
+  if (bf) bf.classList.remove("active");
 }
 
 function buildLayoutAndFit() {
@@ -708,23 +817,38 @@ function draw() {
   ctx.scale(cam.scale, cam.scale);
 
   if (viewMode === "anatomical") {
-    // Cluster brackets & sums
+    const pLen = layout.pendLen || 210;
+    // Cluster brackets & high-legibility sums (Σ)
     layout.clusters.forEach((cl, idx) => {
       const pad = 6;
-      ctx.fillStyle = idx % 2 === 0 ? "rgba(15,118,110,0.035)" : "rgba(180,83,9,0.03)";
-      ctx.fillRect(cl.x1 - pad, 4, (cl.x2 - cl.x1) + pad * 2, 198);
-      if (showSums && cam.scale > 0.32) {
+      ctx.fillStyle = idx % 2 === 0 ? "rgba(15,118,110,0.04)" : "rgba(180,83,9,0.035)";
+      ctx.fillRect(cl.x1 - pad, 4, (cl.x2 - cl.x1) + pad * 2, pLen + 8);
+      if (showSums && cam.scale > 0.14) {
         const cx = (cl.x1 + cl.x2) / 2;
-        ctx.strokeStyle = "#C7BFA8";
-        ctx.lineWidth = 1;
+        const by = pLen + 16;
+        ctx.strokeStyle = "#A89F8A";
+        ctx.lineWidth = Math.max(1.2, 1.2 / cam.scale);
         ctx.beginPath();
-        ctx.moveTo(cl.x1 - 3, 206); ctx.lineTo(cl.x1 - 3, 212);
-        ctx.lineTo(cl.x2 + 3, 212); ctx.lineTo(cl.x2 + 3, 206);
+        ctx.moveTo(cl.x1 - 3, by); ctx.lineTo(cl.x1 - 3, by + 8);
+        ctx.lineTo(cl.x2 + 3, by + 8); ctx.lineTo(cl.x2 + 3, by);
         ctx.stroke();
-        ctx.fillStyle = "#57534E";
-        ctx.font = "600 9.5px Inter, sans-serif";
+
+        // Keep Σ label legible at any zoom level (~12.5px on screen)
+        const fontPx = Math.min(28, Math.max(13, 12.5 / cam.scale));
+        ctx.font = `700 ${fontPx.toFixed(1)}px Inter, sans-serif`;
+        const label = `Σ=${cl.sum.toLocaleString()}`;
+        const tw = ctx.measureText(label).width;
+        const padX = fontPx * 0.35;
+        const padY = fontPx * 0.22;
+        const ly = by + 12 + fontPx;
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.strokeStyle = "#C7BFA8";
+        ctx.lineWidth = Math.max(1, 1 / cam.scale);
+        ctx.fillRect(cx - tw / 2 - padX, ly - fontPx - padY * 0.4, tw + padX * 2, fontPx + padY * 1.4);
+        ctx.strokeRect(cx - tw / 2 - padX, ly - fontPx - padY * 0.4, tw + padX * 2, fontPx + padY * 1.4);
+        ctx.fillStyle = "#1C1917";
         ctx.textAlign = "center";
-        ctx.fillText(`Σ=${cl.sum.toLocaleString()}`, cx, 224);
+        ctx.fillText(label, cx, ly);
       }
     });
 
@@ -861,29 +985,74 @@ function draw() {
   ctx.restore();
 }
 
+function computeTopCordArithmetic(c) {
+  if (!currentData || c[2] > 0) return null;
+  const cords = currentData.cords;
+  // Find Level-1 pendants in the same cluster (c[4]), or nearest cluster if c[4] == 0
+  let pends = cords.filter(x => x[2] === 1 && c[4] > 0 && x[4] === c[4]);
+  let clLabel = c[4] > 0 ? `Cluster ${c[4]}` : "Adjacent cluster";
+  if (pends.length === 0 && layout.clusters && layout.clusters.length > 0) {
+    // Match by exact sum first if c[17] === 1, otherwise nearest cluster by ordinal
+    const exactCl = layout.clusters.find(cl => cl.sum === c[11]);
+    if (exactCl && exactCl.pendants) {
+      pends = exactCl.pendants;
+      clLabel = `Cluster ${exactCl.cc || "matched"}`;
+    }
+  }
+  if (pends.length === 0) return null;
+  pends.sort((a, b) => a[3] - b[3]);
+  const vals = pends.map(x => x[11]);
+  const sum = vals.reduce((a, b) => a + b, 0);
+  const diff = c[11] - sum;
+  const preview = vals.length <= 8
+    ? vals.map(v => v.toLocaleString()).join(" + ")
+    : vals.slice(0, 6).map(v => v.toLocaleString()).join(" + ") + ` + … (${vals.length} pendants)`;
+  return { clLabel, n: vals.length, preview, sum, recorded: c[11], diff };
+}
+
 function showInspector(c, pinned = false) {
   const hint = document.getElementById("insHint");
   const body = document.getElementById("insBody");
   if (!c) {
     hint.textContent = "Hover or click a cord";
-    body.innerHTML = `<div style="color:var(--muted);line-height:1.45">Hover any cord to inspect its Ascher textile color, decoded decimal value, knot composition (S/L/E), and preservation state.</div>`;
+    body.innerHTML = `<div style="color:var(--muted);line-height:1.45">Hover any pendant, top cord, or subsidiary to inspect its Ascher color code &amp; textile RGB, decoded decimal value, top-cord sum arithmetic, knot composition (S/L/E), and preservation state.</div>`;
     return;
   }
   hint.textContent = pinned ? "Pinned (click empty to clear)" : "Hovering";
-  const lvlTxt = c[2] <= 0 ? `Top cord (level ${c[2]})` : (c[2] === 1 ? "Level-1 pendant" : `Subsidiary (level ${c[2]})`);
-  const termMap = { K: "Intact (knotted end)", U: "Intact (unfinished)", B: "Broken (B)", R: "Ravelled (R)", TT: "Canutito (TT)", D: "Doubled (D)", C: "Cut (C)", NA: "Unknown" };
+  const lvlTxt = c[2] <= 0 ? `Top cord (Level ${c[2]})` : (c[2] === 1 ? "Pendant (Level 1)" : `Subsidiary (Level ${c[2]})`);
+  const termMap = { K: "Intact — Knotted end (K)", U: "Intact — Unfinished (U)", B: "Broken (B)", R: "Ravelled (R)", TT: "Canutito (TT)", D: "Doubled (D)", C: "Cut (C)", NA: "Unknown (NA)" };
   const attMap = { R: "Recto (R)", V: "Verso (V)", U: "Unspecified (U)", NA: "Missing" };
+  const baseCode = (c[8] || "").split(/[:(/]/)[0].trim();
+  const desc = COLOR_DESC[baseCode] ? ` · ${COLOR_DESC[baseCode]}` : "";
+  const hexInfo = c[9] ? `<code style="font-size:10.5px;color:var(--muted)">${c[9]}${c[10] ? " / " + c[10] : ""}</code>` : "";
+
+  let arithHtml = "";
+  if (c[2] <= 0) {
+    const ar = computeTopCordArithmetic(c);
+    if (ar) {
+      const dTxt = ar.diff === 0 ? "0 (Exact match ★)" : (ar.diff > 0 ? `+${ar.diff.toLocaleString()}` : ar.diff.toLocaleString());
+      arithHtml = `
+        <div class="arith-box">
+          <strong>${c[17] ? "★ Gold Halo · Exact Top-Cord Sum" : "Top-Cord Sum Check"} (${ar.clLabel})</strong><br/>
+          Pendants (${ar.n}): <code>${ar.preview}</code> = <strong>${ar.sum.toLocaleString()}</strong><br/>
+          Recorded top cord: <strong>${ar.recorded.toLocaleString()}</strong> · Δ = <strong>${dTxt}</strong>
+        </div>
+      `;
+    }
+  }
+
   body.innerHTML = `
     <div class="ins-grid">
       <span class="ins-k">CORD_ID</span><span class="ins-v">${c[0]}</span>
-      <span class="ins-k">Plane</span><span class="ins-v">${lvlTxt}</span>
+      <span class="ins-k">Role (Ascher)</span><span class="ins-v">${lvlTxt}</span>
       <span class="ins-k">Ordinal / Cluster</span><span class="ins-v">#${c[3]} · cl.${c[4] || "—"} (pos ${c[5] || "—"})</span>
-      <span class="ins-k">Color (Ascher)</span><span class="ins-v"><span class="swatch" style="background:${c[9]}"></span>${c[8] || "Missing"}${c[16] ? " (banded)" : ""}</span>
+      <span class="ins-k">Ascher Color</span><span class="ins-v"><span class="swatch" style="background:${c[9]}"></span><strong>${c[8] || "Missing"}</strong>${c[16] ? " (banded)" : ""}<br/><span style="font-weight:400;font-size:10.8px;color:var(--muted)">${hexInfo}${desc}</span></span>
       <span class="ins-k">Decimal Value</span><span class="ins-v" style="color:var(--accent);font-size:13px">${c[11].toLocaleString()}${c[17] ? " ★ Exact Sum" : ""}</span>
       <span class="ins-k">Knots (S / L / E)</span><span class="ins-v">${c[12]} total (${c[13]}S · ${c[14]}L · ${c[15]}E)</span>
       <span class="ins-k">Attachment</span><span class="ins-v">${attMap[c[6]] || c[6]}</span>
       <span class="ins-k">Preservation</span><span class="ins-v" style="color:${(c[7]==="B"||c[7]==="R")?"var(--danger)":"inherit"}">${termMap[c[7]] || c[7]}</span>
     </div>
+    ${arithHtml}
   `;
 }
 
@@ -910,12 +1079,101 @@ function findCordAt(clientX, clientY) {
   return best;
 }
 
-function resizeCanvas() { draw(); }
+function resizeCanvas() {
+  if (isFitted && currentData) buildLayoutAndFit();
+  else draw();
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function exportKhipuCsv() {
+  if (!currentMeta || !currentData) return;
+  const hdr = ["khipu_id","okr_num","investigator_num","cord_id","parent_id","cord_level","role","cord_ordinal","cluster_id","cluster_pos","attachment","termination","ascher_color","rgb_hex1","rgb_hex2","decimal_value","knots_total","knots_S","knots_L","knots_E","banded","exact_top_sum"];
+  const rows = currentData.cords.map(c => {
+    const role = c[2] <= 0 ? "top_cord" : (c[2] === 1 ? "pendant" : "subsidiary");
+    return [currentMeta.id, currentMeta.okr || "", currentMeta.inv || "", c[0], c[1], c[2], role, c[3], c[4], c[5], c[6], c[7], `"${c[8] || ""}"`, c[9] || "", c[10] || "", c[11], c[12], c[13], c[14], c[15], c[16], c[17]].join(",");
+  });
+  const fname = `${currentMeta.okr || currentMeta.id}_cords.csv`;
+  downloadFile(fname, hdr.join(",") + "\n" + rows.join("\n"), "text/csv;charset=utf-8");
+  showToast(`Exported ${fname}`);
+}
+
+function exportKhipuSvg() {
+  if (!currentMeta || !currentData) return;
+  const b = layout.bounds;
+  const W = Math.round(b.maxX - b.minX);
+  const H = Math.round(b.maxY - b.minY) + 46;
+  const ox = -b.minX;
+  const oy = -b.minY + 38;
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Inter,Arial,sans-serif">`,
+    `<rect width="${W}" height="${H}" fill="#F6F3EC"/>`,
+    `<text x="16" y="22" font-size="14" font-weight="700" fill="#1C1917">${currentMeta.okr || currentMeta.id} ${currentMeta.inv ? "(" + currentMeta.inv + ")" : ""} · ${currentMeta.n_cords} cords · ${viewMode} (${colorMode})</text>`,
+    `<text x="16" y="36" font-size="10" fill="#665E54">Disentangle Lab · Open Khipu Repository v2.1.0 (DOI 10.5281/zenodo.18025748)</text>`,
+    `<g transform="translate(${ox.toFixed(1)},${oy.toFixed(1)})">`
+  ];
+  if (viewMode === "anatomical") {
+    const pLen = layout.pendLen || 210;
+    layout.clusters.forEach(cl => {
+      if (showSums) {
+        const cx = (cl.x1 + cl.x2) / 2;
+        const by = pLen + 16;
+        parts.push(`<path d="M ${cl.x1-3} ${by} V ${by+8} H ${cl.x2+3} V ${by}" fill="none" stroke="#A89F8A" stroke-width="1.2"/>`);
+        parts.push(`<text x="${cx.toFixed(1)}" y="${by+24}" font-size="12" font-weight="700" text-anchor="middle" fill="#1C1917">Σ=${cl.sum.toLocaleString()}</text>`);
+      }
+    });
+    parts.push(`<line x1="${layout.pcX1}" y1="${layout.pcY}" x2="${layout.pcX2}" y2="${layout.pcY}" stroke="${currentData.pc_hex || '#6B4F35'}" stroke-width="6.5" stroke-linecap="round"/>`);
+    layout.segments.forEach(s => {
+      const c = s.cord;
+      const col = getCordColor(c);
+      const dash = (c[7] === "B" || c[7] === "R") ? ` stroke-dasharray="6,3"` : "";
+      parts.push(`<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${col}" stroke-width="${s.depth===1?2.6:1.7}"${dash}/>`);
+      if (c[17] === 1) {
+        parts.push(`<circle cx="${s.x2.toFixed(1)}" cy="${(s.y2-8).toFixed(1)}" r="9" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>`);
+        parts.push(`<text x="${s.x2.toFixed(1)}" y="${(s.y2-20).toFixed(1)}" font-size="10" font-weight="700" text-anchor="middle" fill="#92400E">${c[11]}</text>`);
+      }
+    });
+  } else {
+    layout.segments.forEach(s => {
+      parts.push(`<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${s.cord[2]<=0?'#D97706':'#9CA3AF'}" stroke-width="1.1"/>`);
+    });
+    parts.push(`<circle cx="${layout.pcX.toFixed(1)}" cy="${layout.pcY.toFixed(1)}" r="8" fill="#B45309"/>`);
+    layout.segments.forEach(s => {
+      const c = s.cord;
+      parts.push(`<circle cx="${s.x2.toFixed(1)}" cy="${s.y2.toFixed(1)}" r="${c[17]===1?6.2:4}" fill="${getCordColor(c)}" stroke="${c[17]===1?'#D97706':'#1C1917'}" stroke-width="${c[17]===1?2:0.8}"/>`);
+    });
+  }
+  parts.push(`</g></svg>`);
+  const fname = `${currentMeta.okr || currentMeta.id}_${viewMode}.svg`;
+  downloadFile(fname, parts.join("\n"), "image/svg+xml;charset=utf-8");
+  showToast(`Exported ${fname}`);
+}
+
+function citeCurrentKhipu() {
+  if (!currentMeta) return;
+  syncUrl();
+  const cite = `Contreras, M. (2026). Khipu Structural Graph Explorer — ${currentMeta.okr || currentMeta.id}${currentMeta.inv ? " (" + currentMeta.inv + ")" : ""} [view: ${viewMode}/${colorMode}]. Disentangle Lab (https://github.com/Disentangle-Lab/khipu-structural-graphs). Data: Open Khipu Repository v2.1.0 (DOI: https://doi.org/10.5281/zenodo.18025748). Permalink: ${window.location.href}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cite).then(() => showToast("Citation & permalink copied!"));
+  } else {
+    window.prompt("Copy citation:", cite);
+  }
+}
 
 function bindEvents() {
   ["searchInput", "siteFilter", "grammarFilter", "onlyTopSums", "onlyLinked"].forEach(id => {
-    document.getElementById(id).addEventListener("input", renderList);
-    document.getElementById(id).addEventListener("change", renderList);
+    document.getElementById(id).addEventListener("input", () => { renderList(); syncUrl(); });
+    document.getElementById(id).addEventListener("change", () => { renderList(); syncUrl(); });
   });
 
   document.getElementById("btnModeAnat").onclick = () => {
@@ -923,22 +1181,28 @@ function bindEvents() {
     document.getElementById("btnModeAnat").classList.add("active");
     document.getElementById("btnModeTree").classList.remove("active");
     buildLayoutAndFit();
+    syncUrl();
   };
   document.getElementById("btnModeTree").onclick = () => {
     viewMode = "tree";
     document.getElementById("btnModeTree").classList.add("active");
     document.getElementById("btnModeAnat").classList.remove("active");
     buildLayoutAndFit();
+    syncUrl();
   };
   document.getElementById("colorMode").onchange = e => {
     colorMode = e.target.value;
     updateLegend();
     draw();
+    syncUrl();
   };
-  document.getElementById("showSums").onchange = e => { showSums = e.target.checked; draw(); };
-  document.getElementById("btnFit").onclick = fitToView;
-  document.getElementById("btnZoomIn").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1.3);
-  document.getElementById("btnZoomOut").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1 / 1.3);
+  document.getElementById("showSums").onchange = e => { showSums = e.target.checked; draw(); syncUrl(); };
+  document.getElementById("btnFit").onclick = () => buildLayoutAndFit();
+  document.getElementById("btnZoomIn").onclick = () => { clearFitFlag(); zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1.3); };
+  document.getElementById("btnZoomOut").onclick = () => { clearFitFlag(); zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1 / 1.3); };
+  document.getElementById("btnExportCsv").onclick = exportKhipuCsv;
+  document.getElementById("btnExportSvg").onclick = exportKhipuSvg;
+  document.getElementById("btnCiteView").onclick = citeCurrentKhipu;
 
   canvas.addEventListener("mousedown", e => {
     isDragging = true;
@@ -947,6 +1211,7 @@ function bindEvents() {
   });
   window.addEventListener("mousemove", e => {
     if (isDragging) {
+      clearFitFlag();
       cam.x = camStart.x + (e.clientX - dragStart.x);
       cam.y = camStart.y + (e.clientY - dragStart.y);
       draw();
@@ -972,6 +1237,7 @@ function bindEvents() {
   });
   canvas.addEventListener("wheel", e => {
     e.preventDefault();
+    clearFitFlag();
     const rect = canvas.getBoundingClientRect();
     const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
     zoomAt(e.clientX - rect.left, e.clientY - rect.top, factor);
