@@ -1,7 +1,7 @@
 # Structural Graphs of Andean Khipus (Open Khipu Repository)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24619732.svg)](https://doi.org/10.5281/zenodo.24619732)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/Disentangle-Lab/khipu-structural-graphs/actions/workflows/ci.yml/badge.svg)](https://github.com/Disentangle-Lab/khipu-structural-graphs/actions/workflows/ci.yml)
 [![Interactive Explorer](https://img.shields.io/badge/Explorer-Live%20GitHub%20Pages-0F766E.svg)](https://disentangle-lab.github.io/khipu-structural-graphs/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
@@ -121,7 +121,7 @@ Each khipu is represented as a typed directed graph (`NetworkX`) separating prim
 khipu-structural-graphs/
 ├── .github/workflows/ci.yml        # GitHub Actions CI (unit & artifact invariants + figure build)
 ├── CITATION.cff                    # Machine-readable citation metadata
-├── LICENSE                         # MIT License (Maria Contreras — Disentangle Lab)
+├── LICENSE                         # Apache License 2.0 (Maria Contreras — Disentangle Lab)
 ├── README.md
 ├── pyproject.toml
 ├── docs/
@@ -177,5 +177,5 @@ khipu-structural-graphs/
 
 - **Lead Researcher:** Maria Contreras
 - **Lab:** **Disentangle Lab**
-- **License:** Code and analysis released under the [MIT License](LICENSE).
+- **License:** Code and analysis released under the [Apache License 2.0](LICENSE) (see also [NOTICE](NOTICE)).
 - **Source Data:** Public `khipu.db` from the **Open Khipu Repository (OKR)**. Recommended citation: https://doi.org/10.5281/zenodo.18025748

@@ -5,7 +5,7 @@ type: software
 version: "1.0.1"
 doi: 10.5281/zenodo.24619732
 date-released: "2026-12-03"
-license: MIT
+license: Apache-2.0
 repository-code: "https://github.com/Disentangle-Lab/khipu-structural-graphs"
 authors:
   - family-names: "Contreras"
