@@ -1,0 +1,21 @@
+{
+  "title": "Khipu Structural Graphs: Corpus-Scale Graph Modeling, Relational Audit, and Interactive Explorer for OKR v2.1.0",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Contreras, Maria",
+      "affiliation": "Disentangle Lab",
+      "orcid": "0009-0003-0749-4971"
+    }
+  ],
+  "description": "Reproducible corpus-scale NetworkX graph modeling, relational data audit, decimal knot decoding, preservation controls, top-cord summation tests, and an interactive structural graph explorer across all 619 Inka khipus in the Open Khipu Repository (OKR v2.1.0). Licensed under Apache-2.0 (see LICENSE and NOTICE).",
+  "keywords": [
+    "Inka khipu",
+    "quipu",
+    "Andean archaeology",
+    "graph analysis",
+    "Open Khipu Repository",
+    "computational archaeology"
+  ]
+}
