@@ -175,7 +175,7 @@ khipu-structural-graphs/
 
 ## Author & Research Lab
 
-- **Lead Researcher:** Maria Contreras
+- **Lead Researcher:** Maria Contreras (ORCID: [0009-0003-0749-4971](https://orcid.org/0009-0003-0749-4971))
 - **Lab:** **Disentangle Lab**
 - **License:** Code and analysis released under the [Apache License 2.0](LICENSE) (see also [NOTICE](NOTICE)).
 - **Source Data:** Public `khipu.db` from the **Open Khipu Repository (OKR)**. Recommended citation: https://doi.org/10.5281/zenodo.18025748
