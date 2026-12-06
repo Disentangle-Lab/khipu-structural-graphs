@@ -3,7 +3,7 @@ name = "khipu-structural-graphs"
 version = "0.2.0"
 description = "Structural graph modeling, schema audit, decimal decoding, and corpus-scale hypothesis testing on the Open Khipu Repository (OKR)."
 readme = "README.md"
-license = { text = "MIT" }
+license = "Apache-2.0"
 authors = [
     { name = "Maria Contreras — Disentangle Lab" }
 ]

@@ -89,6 +89,7 @@ def main():
     obs_exact_adj = 0
     obs_exact_any = 0
     n_top_tested = 0
+    n_khipus_tested = 0
     per_k_top_perm_data = []
 
     for kid in top_khipus:
@@ -97,6 +98,7 @@ def main():
         tops = sub[(sub["CORD_LEVEL"] == -1) & (sub["cord_val"] > 0)].sort_values("CORD_ORDINAL")
         if len(l1) == 0 or len(tops) == 0:
             continue
+        n_khipus_tested += 1
 
         # Pendant cluster sums indexed by cc_ord (only clusters with L1 pendants)
         cl_sums = l1[l1["cc_ord"].notna()].groupby("cc_ord")["cord_val"].sum().to_dict()
@@ -188,7 +190,7 @@ def main():
         null_adj_hits.append(hits)
     p_top_adj = (np.sum(np.array(null_adj_hits) >= obs_exact_adj) + 1) / (n_perm + 1)
 
-    print(f"\n--- 1B. Top cords (CORD_LEVEL = -1, val > 0): {n_top_tested} top cords across {len(top_khipus)} khipus ---")
+    print(f"\n--- 1B. Top cords (CORD_LEVEL = -1, val > 0): {n_top_tested} top cords across {n_khipus_tested} khipus ---")
     print(f"Exact match to adjacent pendant cluster: {obs_exact_adj}/{n_top_tested} ({100 * obs_exact_adj / max(n_top_tested, 1):.1f}%) "
           f"| Within-khipu null mean: {np.mean(null_adj_hits):.2f} | p_perm = {p_top_adj:.5f}")
     print(f"Exact match to ANY tested rule (adjacent cluster / span / grand total): {obs_exact_any}/{n_top_tested} ({100 * obs_exact_any / max(n_top_tested, 1):.1f}%)")

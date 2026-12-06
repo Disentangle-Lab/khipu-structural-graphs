@@ -1,4 +1,4 @@
-"""Ruta B1 — Deep-dive on all 105 non-zero top cords (exact sums, broken-cord deficits, color-filtered sums, multi-cluster spans)."""
+"""Ruta B1 — Deep-dive on all 110 non-zero top cords (exact sums, broken-cord deficits, color-filtered sums, multi-cluster spans)."""
 
 import sqlite3
 from pathlib import Path
@@ -157,16 +157,17 @@ def main():
     pd.set_option("display.max_columns", 20)
     pd.set_option("display.width", 220)
 
-    print("--- B1a. Exhaustive taxonomy of all 105 non-zero top cords ---")
+    print(f"--- B1a. Exhaustive taxonomy of all {len(res)} non-zero top cords ---")
     vc = res["category"].value_counts().sort_index()
     for cat, n in vc.items():
         print(f"  {cat:<32}: {n:>3} ({100 * n / len(res):5.1f}%)")
 
-    # Test preservation hypothesis on the 68 non-exact-adjacent top cords
+    # Test preservation hypothesis on non-exact-adjacent top cords with L1 clusters (68 of 73)
+    n_non_exact_all = int((res["exact_adj"] == 0).sum())
     non_exact = res[res["exact_adj"] == 0].dropna(subset=["deficit_top_minus_adj"])
     dmg_grp = non_exact[non_exact["adj_has_damaged"] == 1]
     int_grp = non_exact[non_exact["adj_has_damaged"] == 0]
-    print("\n--- B1b. Preservation deficit test on the 68 non-exact top cords ---")
+    print(f"\n--- B1b. Preservation deficit test on the {len(non_exact)} non-exact top cords with L1 clusters (of {n_non_exact_all} non-exact) ---")
     print(f"Adjacent cluster HAS damaged cords (n={len(dmg_grp)}): "
           f"top_val > adj_sum in {100 * (dmg_grp['deficit_top_minus_adj'] > 0).mean():.1f}% | "
           f"within 25% of sum: {100 * (dmg_grp['rel_err'] <= 0.25).mean():.1f}%")
